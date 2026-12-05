@@ -2,11 +2,10 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f3f5fb">
     <title>移动工作计划表工具</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <!-- 引入Chart.js用于统计图表 -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -1909,162 +1908,363 @@
             min-height: 44px;
             padding: 5px 0;
         }
+        /* 应用布局 */
+        :root {
+            --primary-color: #344fc6;
+            --app-ink: #182343;
+            --app-muted: #56637c;
+            --app-line: #dce3f0;
+            --app-tint: #edf1ff;
+            --box-shadow: 0 1px 2px #1723450a;
+            --border-radius: 14px;
+        }
+
+        html { scroll-padding-block: 12px calc(76px + env(safe-area-inset-bottom)); }
+        body { background: #f3f5fb; color: var(--app-ink); line-height: 1.45; }
+        .container {
+            max-width: 1120px;
+            padding: max(10px, env(safe-area-inset-top))
+                max(10px, env(safe-area-inset-right))
+                calc(78px + env(safe-area-inset-bottom))
+                max(10px, env(safe-area-inset-left));
+        }
+        .app-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            text-align: left;
+            background: transparent;
+            color: var(--app-ink);
+            padding: 0 4px;
+            margin: 0 0 8px;
+            box-shadow: none;
+        }
+        .app-header::after { content: none; }
+        .app-header h1 { font-size: clamp(1.125rem, 4.8vw, 1.5rem); margin: 0; }
+        .app-header h1 i { color: var(--primary-color); }
+        .app-header nav { display: flex; gap: 5px; }
+        .app-header a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
+            min-width: 40px;
+            padding: 0 9px;
+            white-space: nowrap;
+            color: var(--primary-color);
+            text-decoration: none;
+            background: var(--app-tint);
+            border-radius: 12px;
+            font-size: .875rem;
+            font-weight: 600;
+        }
+        .workspace-grid { display: grid; gap: 10px; min-width: 0; }
+        .workspace-grid > * { min-width: 0; }
+        .schedule-tools { display: contents; }
+        .schedule-pane { order: 0; }
+        .plans-card { order: 1; }
+        .import-card { order: 2; }
+        .notification-settings { order: 3; }
+        .card, .calendar-container, .notification-settings, .almanac-container {
+            margin: 0;
+            padding: 12px;
+            border: 1px solid var(--app-line);
+            border-radius: var(--border-radius);
+        }
+        .card, .calendar-container, .almanac-container, .notification-settings { background: #fff; }
+        .card-title, .notification-settings h2 {
+            color: var(--app-ink);
+            font-size: 1.0625rem;
+            line-height: 1.35;
+            margin: 0 0 8px;
+            padding: 0;
+            border: 0;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .notification-settings h2 i { color: var(--primary-color); }
+        .schedule-pane { display: grid; gap: 8px; align-content: start; }
+        .calendar-header { margin-bottom: 2px; }
+        .calendar-title { font-size: 1.1rem; }
+        .calendar-weekdays { margin-bottom: 3px; }
+        .calendar-weekday { padding: 3px 0; }
+        .calendar-days { gap: 3px; }
+        .calendar-day { aspect-ratio: auto; min-height: 39px; padding-top: 2px; }
+        .calendar-day-number { font-size: .9rem; }
+        .calendar-lunar, .calendar-holiday { margin-top: 0; }
+        .calendar-day .calendar-add-btn { opacity: 1; }
+        .calendar-day.today .calendar-add-btn { background: #fff; color: var(--primary-color); }
+        .calendar-nav-btn { width: 44px; height: 44px; }
+        .almanac-container { padding: 0 12px; }
+        .almanac-header {
+            gap: 8px;
+            min-height: 44px;
+            margin: 0;
+            padding: 0;
+            border: 0;
+            cursor: pointer;
+            list-style: none;
+        }
+        .almanac-header::-webkit-details-marker { display: none; }
+        .almanac-caption { color: var(--app-muted); }
+        .almanac-container[open] .almanac-content { padding-bottom: 10px; }
+        .almanac-item { padding: 5px; }
+
+        .plans-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 8px; }
+        .plans-header .card-title { margin: 0; }
+        .plan-toolbar { display: flex; gap: 4px; }
+        .plan-toolbar .btn, .batch-actions .btn, .import-actions .btn, .dialog-actions .btn {
+            min-width: 0;
+            min-height: 44px;
+            padding: 7px 8px;
+            font-size: .875rem;
+            gap: 5px;
+            box-shadow: none;
+        }
+        #showAllBtn, #toggleBatchModeBtn:not(.btn-warning), #clearBtn,
+        #voiceInputBtn, .batch-actions .btn-secondary, .dialog-actions .btn-secondary {
+            color: var(--primary-color);
+            background: var(--app-tint);
+        }
+        #voiceInputBtn[aria-pressed="true"] { color: #fff; background: var(--primary-color); }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 4px;
+            padding: 5px 0;
+            margin: 7px 0;
+            border: 1px solid var(--app-line);
+            border-radius: 10px;
+            color: var(--app-muted);
+            text-align: center;
+        }
+        .stats .stat-item { min-width: 0; margin: 0; padding: 0; font-size: .8125rem; }
+        .stats .stat-value { font-size: 1.065rem; }
+        .plans-card .stats { margin-block: 5px; }
+        .plans-card .stat-item { display: flex; justify-content: center; align-items: baseline; flex-wrap: wrap; column-gap: 4px; }
+        .filter-container { margin: 0 0 8px; padding: 0 8px; box-shadow: none; }
+        .filter-container > summary { min-height: 44px; padding: 10px 2px; cursor: pointer; }
+        .filter-container > summary i { margin-right: 3px; color: var(--primary-color); }
+        .filter-controls {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px;
+            padding: 0 0 8px;
+        }
+        .filter-group { min-width: 0; }
+        .filter-select { box-sizing: border-box; min-width: 0; max-width: 100%; min-height: 44px; font-size: 16px; padding: 6px; }
+        .filter-group:has(input), .filter-actions { grid-column: 1 / -1; }
+        .filter-actions { justify-content: flex-end; }
+        .filter-label { margin-bottom: 2px; }
+        .batch-controls { flex-wrap: wrap; gap: 4px; padding: 7px; margin-bottom: 8px; }
+        .batch-actions { flex-wrap: wrap; gap: 5px; width: 100%; }
+        .batch-actions .btn { white-space: nowrap; }
+        .empty-state { padding: 12px 5px; }
+        .empty-state i { font-size: 1.35rem; margin: 0 0 4px; }
+        .empty-state a { color: var(--primary-color); }
+        .plan-type-section { margin-bottom: 8px; }
+        .plan-type-header { margin-bottom: 5px; padding: 5px 8px; }
+        .plan-item { padding: 8px; margin-bottom: 8px; border: 1px solid var(--app-line); border-left-width: 3px; }
+        .plan-item.completed { opacity: 1; }
+        .plan-header { align-items: center; min-width: 0; margin: 0 0 4px; gap: 4px; }
+        .plan-time { font-size: .9375rem; flex-wrap: wrap; min-width: 0; }
+        .plan-status { gap: 1px; flex: none; }
+        .plan-status .checkbox-container { margin: 0; min-width: 35px; }
+        .plan-status .custom-checkbox { width: 21px; height: 21px; margin: 0; transform: none; }
+        .plan-status .delete {
+            color: #b42339;
+            background: #fff0f1;
+            border-radius: 9px;
+            font-size: .875rem;
+            padding-inline: 6px;
+        }
+        .file-actions .file-action-btn { width: auto; min-width: 44px; font-size: .8125rem; white-space: nowrap; }
+        .plan-content, .plan-notes { padding: 6px 8px; min-height: 0; overflow-wrap: anywhere; }
+        .plan-content { margin-bottom: 4px; font-size: 1rem; }
+        .plan-notes { font-size: .9375rem; }
+        .plan-notes:empty::before { content: attr(placeholder); pointer-events: none; }
+        .plan-details > summary {
+            padding: 8px 4px;
+            cursor: pointer;
+            font-size: .875rem;
+            color: var(--app-muted);
+        }
+        .plan-details[open] > summary { color: var(--primary-color); }
+        .file-upload-container, .reason-selector, .plan-actions { margin-top: 6px; padding-top: 6px; }
+        .file-upload-header { margin-bottom: 2px; }
+        .file-upload-btn { min-height: 40px; }
+        .plan-actions { display: block; }
+        .time-inputs, .date-range-row, .date-range-inputs {
+            display: grid;
+            grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+            align-items: center;
+            gap: 4px;
+            margin: 0;
+        }
+        .date-range-inputs:has(.date-range-row) { grid-template-columns: minmax(0, 1fr); }
+        .date-range-row .date-range-label { grid-column: 1 / -1; min-width: 0; }
+        .same-day .date-input { grid-column: 1 / -1; }
+        .same-day > span { display: none; }
+        .date-input, .time-input { display: block; width: 100%; min-width: 0; max-width: 100%; min-height: 40px; font-size: 16px; padding: 5px; }
+
+        .import-card textarea {
+            display: block;
+            min-height: 106px;
+            height: 106px;
+            padding: 8px;
+            resize: vertical;
+            border: 1px solid var(--app-line);
+            border-radius: 10px;
+            font-size: 16px;
+        }
+        .import-actions { margin-top: 6px; gap: 5px; }
+        #voiceInputBtn, #generateBtn { flex-grow: 2; white-space: nowrap; }
+        #clearBtn { white-space: nowrap; }
+        .field-note { margin: 5px 0; color: var(--app-muted); font-size: .875rem; }
+        .field-note:empty { display: none; }
+        .import-help, .reminder-help { font-size: .875rem; color: var(--app-muted); margin-top: 6px; }
+        .import-help summary, .reminder-help summary { padding-block: 7px; cursor: pointer; }
+        .import-help p, .reminder-help p { padding: 2px 0 5px; }
+        .notification-controls { justify-content: flex-start; gap: 7px; }
+        .notification-toggle { min-height: 40px; flex: 1 1 120px; }
+        .notification-test { min-height: 44px; flex: 1 1 auto; padding: 7px; }
+
+        .bottom-nav {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            width: min(100%, 620px);
+            margin-inline: auto;
+            gap: 4px;
+            padding: 4px max(6px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+            box-shadow: 0 -3px 16px #17234515;
+            border-top: 1px solid var(--app-line);
+        }
+        .bottom-nav .btn {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding: 4px 2px;
+            min-height: 48px;
+            min-width: 0;
+            font-size: .8125rem;
+            box-shadow: none;
+            background: #fff;
+            color: var(--app-muted);
+        }
+        .bottom-nav .btn i { font-size: 1rem; }
+        .bottom-nav #addRowBtn { background: var(--app-tint); color: var(--primary-color); }
+        .btn:hover, .btn:active { transform: none; }
+        .btn:focus-visible, button:focus-visible, a:focus-visible, summary:focus-visible {
+            outline: 2px solid var(--primary-color);
+            outline-offset: 2px;
+        }
+        #deleteDialog {
+            margin: auto;
+            border: 1px solid var(--app-line);
+            border-radius: 16px;
+            width: min(calc(100% - 32px), 360px);
+            padding: 16px;
+            color: var(--app-ink);
+        }
+        #deleteDialog::backdrop { background: #16213a80; }
+        #deleteDialog h2 { font-size: 1.1rem; margin-bottom: 6px; }
+        #deleteMessage { overflow-wrap: anywhere; }
+        .dialog-actions { display: flex; gap: 8px; margin-top: 14px; }
+        .action-status {
+            position: fixed;
+            bottom: calc(62px + env(safe-area-inset-bottom));
+            left: 50%;
+            transform: translateX(-50%);
+            width: max-content;
+            max-width: calc(100% - 24px);
+            padding: 8px 12px;
+            border-radius: 12px;
+            background: #182343;
+            color: #fff;
+            font-size: .875rem;
+            pointer-events: none;
+            z-index: 1050;
+        }
+        .action-status:empty { display: none; }
+        @media (max-width: 380px) {
+            .plan-time { gap: 3px; }
+            .calendar-day-number { font-size: .8125rem; }
+        }
+        @media (min-width: 780px) {
+            .container { padding-inline: 16px; }
+            .workspace-grid {
+                grid-template-columns: minmax(300px, .85fr) minmax(0, 1.15fr);
+                align-items: start;
+                column-gap: 14px;
+            }
+            .schedule-tools { display: grid; gap: 10px; }
+            .calendar-add-btn { width: 18px; height: 18px; font-size: .75rem; }
+            .calendar-day-number { align-self: flex-start; margin-left: 4px; }
+            .calendar-day { min-height: 48px; }
+            .time-inputs { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto minmax(0, 1fr); }
+            .same-day .date-input { grid-column: auto; }
+            .same-day > span { display: inline; }
+        }
     </style>
 </head>
 <body>
     <div class="container">
-        <header>
-            <h1><i class="fas fa-calendar-alt"></i> 工作计划表工具</h1>
-            <p>导入文本自动生成计划表，支持时间提醒和Excel导出</p>
+        <header class="app-header">
+            <h1><i class="fas fa-calendar-alt" aria-hidden="true"></i> 工作计划表</h1>
+            <nav aria-label="快捷入口">
+                <a href="#importSection">文本导入</a>
+                <a href="#reminderSettings" aria-label="提醒设置"><i class="fas fa-bell" aria-hidden="true"></i></a>
+            </nav>
         </header>
-        
-        <!-- 黄历显示区域 -->
-        <div class="almanac-container" id="almanacContainer">
-            <div class="almanac-header">
-                <div class="almanac-title">
-                    <i class="fas fa-calendar-day"></i>
-                    <span id="almanacDate">今日黄历</span>
-                </div>
-                <div id="almanacWeekday" style="font-size: 0.9rem; color: #6c757d;"></div>
-            </div>
-            <div class="almanac-content" id="almanacContent">
-                <!-- 黄历内容将通过JavaScript动态生成 -->
-            </div>
-        </div>
-        
-        <!-- 筛选器部分 -->
-        <div class="filter-container">
-            <div class="filter-header">
-                <div class="filter-title">
-                    <i class="fas fa-filter"></i>
-                    <span>筛选计划</span>
-                </div>
-                <button id="clearFilterBtn" class="filter-btn filter-btn-clear">
-                    <i class="fas fa-times"></i> 清除筛选
-                </button>
-            </div>
-            
-            <div class="filter-controls">
-                <div class="filter-group">
-                    <label class="filter-label">计划状态</label>
-                    <select id="statusFilter" class="filter-select">
-                        <option value="all">全部状态</option>
-                        <option value="pending">待完成</option>
-                        <option value="completed">已完成</option>
-                        <option value="expired">已过期</option>
-                    </select>
-                </div>
-                
-                <div class="filter-group">
-                    <label class="filter-label">计划类型</label>
-                    <select id="typeFilter" class="filter-select">
-                        <option value="all">全部类型</option>
-                        <option value="short-term">短期计划</option>
-                        <option value="mid-term">中期计划</option>
-                        <option value="long-term">长期计划</option>
-                    </select>
-                </div>
-                
-                <div class="filter-group">
-                    <label for="filterStart" class="filter-label">开始日期与时间</label>
-                    <input type="datetime-local" id="filterStart" class="filter-select">
-                </div>
-                <div class="filter-group">
-                    <label for="filterEnd" class="filter-label">结束日期与时间</label>
-                    <input type="datetime-local" id="filterEnd" class="filter-select">
-                </div>
-                
-                <div class="filter-actions">
-                    <button id="applyFilterBtn" class="filter-btn">
-                        <i class="fas fa-search"></i> 筛选
-                    </button>
-                </div>
-            </div>
-        </div>
-        
-        <!-- 日历部分 -->
-        <div class="calendar-container">
-            <div class="calendar-header">
-                <button class="calendar-nav-btn" id="prevMonthBtn">
-                    <i class="fas fa-chevron-left"></i>
-                </button>
-                <div class="calendar-title" id="calendarTitle">2024年1月</div>
-                <button class="calendar-nav-btn" id="nextMonthBtn">
-                    <i class="fas fa-chevron-right"></i>
-                </button>
-            </div>
-            
-            <div class="calendar-weekdays">
-                <div class="calendar-weekday">日</div>
-                <div class="calendar-weekday">一</div>
-                <div class="calendar-weekday">二</div>
-                <div class="calendar-weekday">三</div>
-                <div class="calendar-weekday">四</div>
-                <div class="calendar-weekday">五</div>
-                <div class="calendar-weekday">六</div>
-            </div>
-            
-            <div class="calendar-days" id="calendarDays">
-                <!-- 日历天数将通过JavaScript动态生成 -->
-            </div>
-        </div>
-        
-        <!-- 通知设置 -->
-        <div class="notification-settings">
-            <h3><i class="fas fa-bell"></i> 通知设置</h3>
-            <div class="notification-controls">
-                <div class="notification-toggle">
-                    <label class="ios-switch">
-                        <input type="checkbox" id="notificationToggle" checked>
-                        <span class="ios-slider"></span>
-                    </label>
-                    <label for="notificationToggle">启用通知提醒</label>
-                </div>
-                <div class="notification-toggle">
-                    <label class="ios-switch">
-                        <input type="checkbox" id="vibrationToggle" checked>
-                        <span class="ios-slider"></span>
-                    </label>
-                    <label for="vibrationToggle">启用震动提醒</label>
-                </div>
-                <button id="testNotificationBtn" class="notification-test">
-                    <i class="fas fa-bell"></i> 测试通知
-                </button>
-                <button id="exportCalendarBtn" class="notification-test" type="button">
-                    <i class="fas fa-calendar-alt"></i> 导出系统日历提醒
-                </button>
-            </div>
-            <div style="margin-top: 10px; font-size: 0.85rem; color: #6c757d;">
-                <i class="fas fa-info-circle"></i> 提醒会播放声音，支持震动的设备也可开启震动。请先点击「测试通知」启用声音，并保持页面在前台。退出网页后要继续收提醒，请将导出的 .ics 文件导入系统日历，并开启日历通知。网页中的修改需要重新导入。
-            </div>
-        </div>
-        
-        <div class="card">
-            <h2 class="card-title"><i class="fas fa-file-import"></i> 文本导入</h2>
-            <textarea id="textInput" placeholder="请粘贴或输入包含时间信息的文本，例如：
-9:00-10:00 团队晨会，讨论项目进度
-10:30-11:30 完成项目报告初稿
-14:00-15:30 客户会议
-明天9:00 项目启动会
-明天09:00-10:30 团队会议
-2026年1月30日9:00-10:30 年度规划会议
-2026年1月30日-2026年2月30日 项目第一阶段
-1月30日-2月20日 春节前后工作计划
-1月30日9:00 月度总结会，讨论知识点
-1月30日9：00-10:00 项目评审
-30日9:00 部门例会，学习新知识点
-30日9：00-10：00 培训会议
-下周一 下午2点 部门培训
-下月1日 项目评审
-周末 家庭出游
-下周末 团队建设
-这星期 完成报告
-下星期 客户拜访
-1号 提交报告
-2日 部门会议
-30日-31日 月底结算
 
-每行一个任务，时间与内容用空格分开。支持智能去重，重复计划不会重复导入。">9:00-10:00 团队晨会，讨论项目进度
+        <main class="workspace-grid">
+            <div class="schedule-tools">
+                <div class="schedule-pane">
+                    <div class="calendar-container" id="calendarSection">
+                        <div class="calendar-header">
+                            <button class="calendar-nav-btn" id="prevMonthBtn" aria-label="上个月">
+                                <span aria-hidden="true">‹</span>
+                            </button>
+                            <div class="calendar-title" id="calendarTitle">2024年1月</div>
+                            <button class="calendar-nav-btn" id="nextMonthBtn" aria-label="下个月">
+                                <span aria-hidden="true">›</span>
+                            </button>
+                        </div>
+
+                        <div class="calendar-weekdays">
+                            <div class="calendar-weekday">日</div>
+                            <div class="calendar-weekday">一</div>
+                            <div class="calendar-weekday">二</div>
+                            <div class="calendar-weekday">三</div>
+                            <div class="calendar-weekday">四</div>
+                            <div class="calendar-weekday">五</div>
+                            <div class="calendar-weekday">六</div>
+                        </div>
+
+                        <div class="calendar-days" id="calendarDays">
+                            <!-- 日历天数将通过JavaScript动态生成 -->
+                        </div>
+                    </div>
+
+                    <!-- 黄历显示区域 -->
+                    <details class="almanac-container" id="almanacContainer">
+                        <summary class="almanac-header">
+                            <div class="almanac-title">
+                                <i class="fas fa-calendar-day"></i>
+                                <span id="almanacDate">今日黄历</span>
+                            </div>
+                            <span class="almanac-caption"><span id="almanacWeekday"></span> <i class="fas fa-chevron-down" aria-hidden="true"></i></span>
+                        </summary>
+                        <div class="almanac-content" id="almanacContent">
+                            <!-- 黄历内容将通过JavaScript动态生成 -->
+                        </div>
+                    </details>
+
+                </div>
+                <section class="card import-card" id="importSection" aria-labelledby="importHeading">
+                    <h2 class="card-title" id="importHeading"><i class="fas fa-file-import"></i> 文本导入</h2>
+                    <textarea id="textInput" aria-label="计划文本" placeholder="每行一项，例如：明天 9:00 项目会议">9:00-10:00 团队晨会，讨论项目进度
 10:30-11:30 完成项目报告初稿
 14:00-15:30 客户会议，演示产品功能
 16:00 提交周报
@@ -2086,88 +2286,175 @@
 1号 提交报告
 2日 部门会议
 30日-31日 月底结算</textarea>
-            
-            <div class="instructions">
-                <h3><i class="fas fa-lightbulb"></i> 使用提示</h3>
-                <ul>
-                    <li><strong>智能日期识别</strong>：未指定年份默认为今年，未指定月份默认为本月</li>
-                    <li><strong>时间格式</strong>：9:00(默认当日9:00-24:00), 09:00-10:30, 明天9:00, 明天09:00-10:30</li>
-                    <li><strong>日期格式</strong>：1月30日(默认当日全天), 30日, 1月30日9:00, 1月30日9:00-10:00</li>
-                    <li><strong>日期范围</strong>：1月30日-2月20日, 30日-31日, 2026年1月30日-2026年2月30日</li>
-                    <li><strong>口语化识别</strong>：下周一、下月1日、周末、下周末、这星期、下星期、1号、2日等</li>
-                    <li><strong>智能去重</strong>：相同内容和时间的计划不会重复导入</li>
-                </ul>
+
+                    <div class="button-group import-actions">
+                        <button id="voiceInputBtn" class="btn btn-secondary" type="button" aria-pressed="false">
+                            <i class="fas fa-microphone"></i> 语音转文字
+                        </button>
+
+                        <button id="generateBtn" class="btn">
+                            <i class="fas fa-magic"></i> 生成计划表
+                        </button>
+                        <button id="clearBtn" class="btn btn-secondary">
+                            <i class="fas fa-eraser"></i> 清空
+                        </button>
+                    </div>
+                    <p id="voiceStatus" class="field-note" role="status"></p>
+                    <details class="import-help">
+                        <summary>支持的时间格式</summary>
+                        <p>每行输入一项。支持单个时间（明天 9:00）、时间段（9:00-10:30）、日期范围和口语日期（下周一、周末）。相同内容和时间的计划会去重。</p>
+                    </details>
+                </section>
+
+                <!-- 通知设置 -->
+                <section class="notification-settings" id="reminderSettings" aria-labelledby="reminderHeading">
+                    <h2 id="reminderHeading"><i class="fas fa-bell" aria-hidden="true"></i> 提醒设置</h2>
+                    <div class="notification-controls">
+                        <div class="notification-toggle">
+                            <label class="ios-switch">
+                                <input type="checkbox" id="notificationToggle" checked>
+                                <span class="ios-slider"></span>
+                            </label>
+                            <label for="notificationToggle">启用通知提醒</label>
+                        </div>
+                        <div class="notification-toggle">
+                            <label class="ios-switch">
+                                <input type="checkbox" id="vibrationToggle" checked>
+                                <span class="ios-slider"></span>
+                            </label>
+                            <label for="vibrationToggle">震动提醒</label>
+                        </div>
+                        <button id="testNotificationBtn" class="notification-test">
+                            <i class="fas fa-bell"></i> 测试通知
+                        </button>
+                        <button id="exportCalendarBtn" class="notification-test" type="button">
+                            <i class="fas fa-calendar-alt"></i> 导出系统日历提醒
+                        </button>
+                    </div>
+                    <p id="vibrationStatus" class="field-note" role="status"></p>
+                    <details class="reminder-help">
+                        <summary>声音与后台提醒</summary>
+                        <p>点击「测试通知」启用声音。退出网页后，请将导出的 .ics 文件导入手机日历，并开启日历通知。修改计划后需要重新导入。</p>
+                    </details>
+                </section>
             </div>
-            
-            <p id="voiceStatus" role="status"></p>
-            <div class="button-group">
-                <button id="voiceInputBtn" class="btn btn-secondary" type="button" aria-pressed="false">
-                    <i class="fas fa-microphone"></i> 语音转文字
-                </button>
-                <button id="generateBtn" class="btn">
-                    <i class="fas fa-magic"></i> 生成计划表
-                </button>
-                <button id="clearBtn" class="btn btn-secondary">
-                    <i class="fas fa-eraser"></i> 清空
-                </button>
-                <button id="batchDeleteBtn" class="btn btn-danger" style="display: none;">
-                    <i class="fas fa-trash-alt"></i> 批量删除
-                </button>
-            </div>
-        </div>
-        
-        <div id="batchControls" class="batch-controls" style="display: none;">
-            <div class="batch-count">
-                已选择 <span id="selectedCount">0</span> 项
-            </div>
-            <div class="batch-actions">
-                <button id="selectAllBtn" class="btn btn-secondary" style="padding: 8px 12px; font-size: 0.9rem;">
-                    <i class="fas fa-check-double"></i> 全选
-                </button>
-                <button id="cancelBatchBtn" class="btn btn-secondary" style="padding: 8px 12px; font-size: 0.9rem;">
-                    <i class="fas fa-times"></i> 取消
-                </button>
-            </div>
-        </div>
-        
-        <div class="card">
-            <h2 class="card-title"><i class="fas fa-tasks"></i> 工作计划表
-                <button id="toggleBatchModeBtn" class="btn btn-secondary" style="margin-left: auto; padding: 8px 12px; font-size: 0.9rem;">
-                    <i class="fas fa-check-square"></i> 批量模式
-                </button>
-                <button id="showAllBtn" class="btn btn-secondary" style="margin-left: 10px; padding: 8px 12px; font-size: 0.9rem;">
-                    <i class="fas fa-calendar-alt"></i> 显示全部
-                </button>
-            </h2>
-            
-            <div id="planList" class="plan-list">
-                <div class="empty-state">
-                    <i class="far fa-calendar-plus"></i>
-                    <h3>暂无工作计划</h3>
-                    <p>请在上方导入文本并点击"生成计划表"</p>
+            <section class="card plans-card" aria-labelledby="plansHeading">
+                <div class="plans-header">
+                    <h2 class="card-title" id="plansHeading"><i class="fas fa-tasks" aria-hidden="true"></i> 计划</h2>
+                    <div class="plan-toolbar">
+                        <button id="toggleBatchModeBtn" class="btn btn-secondary">
+                            <i class="fas fa-check-square"></i> 批量模式
+                        </button>
+                        <button id="showAllBtn" class="btn btn-secondary">
+                            <i class="fas fa-calendar-alt"></i> 显示全部
+                        </button>
+                    </div>
+
                 </div>
-            </div>
-            
-            <div class="stats">
-                <div class="stat-item">
-                    <div class="stat-value" id="totalTasks">0</div>
-                    <div>总任务</div>
+
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalTasks">0</div>
+                        <div>总任务</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="completedTasks">0</div>
+                        <div>已完成</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="pendingTasks">0</div>
+                        <div>待完成</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="expiredTasks">0</div>
+                        <div>已过期</div>
+                    </div>
                 </div>
-                <div class="stat-item">
-                    <div class="stat-value" id="completedTasks">0</div>
-                    <div>已完成</div>
+
+                <!-- 筛选器部分 -->
+                <details class="filter-container" id="planFilters">
+                    <summary><i class="fas fa-filter" aria-hidden="true"></i> 筛选计划</summary>
+
+                    <div class="filter-controls">
+                        <div class="filter-group">
+                            <label class="filter-label" for="statusFilter">计划状态</label>
+                            <select id="statusFilter" class="filter-select">
+                                <option value="all">全部状态</option>
+                                <option value="pending">待完成</option>
+                                <option value="completed">已完成</option>
+                                <option value="expired">已过期</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label class="filter-label" for="typeFilter">计划类型</label>
+                            <select id="typeFilter" class="filter-select">
+                                <option value="all">全部类型</option>
+                                <option value="short-term">短期计划</option>
+                                <option value="mid-term">中期计划</option>
+                                <option value="long-term">长期计划</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="filterStart" class="filter-label">开始日期与时间</label>
+                            <input type="datetime-local" id="filterStart" class="filter-select">
+                        </div>
+                        <div class="filter-group">
+                            <label for="filterEnd" class="filter-label">结束日期与时间</label>
+                            <input type="datetime-local" id="filterEnd" class="filter-select">
+                        </div>
+
+                        <div class="filter-actions">
+                            <button id="clearFilterBtn" class="filter-btn filter-btn-clear">
+                                清除筛选
+                            </button>
+                            <button id="applyFilterBtn" class="filter-btn">
+                                <i class="fas fa-search"></i> 筛选
+                            </button>
+                        </div>
+                    </div>
+                </details>
+
+                <div id="batchControls" class="batch-controls" style="display: none;">
+                    <div class="batch-count">
+                        已选择 <span id="selectedCount">0</span> 项
+                    </div>
+                    <div class="batch-actions">
+                        <button id="selectAllBtn" class="btn btn-secondary" style="padding: 8px 12px; font-size: 0.9rem;">
+                            <i class="fas fa-check-double"></i> 全选
+                        </button>
+                        <button id="cancelBatchBtn" class="btn btn-secondary" style="padding: 8px 12px; font-size: 0.9rem;">
+                            <i class="fas fa-times"></i> 取消
+                        </button>
+                        <button id="batchDeleteBtn" class="btn btn-danger" style="display: none;">
+                            <i class="fas fa-trash-alt"></i> 批量删除
+                        </button>
+                    </div>
                 </div>
-                <div class="stat-item">
-                    <div class="stat-value" id="pendingTasks">0</div>
-                    <div>待完成</div>
+
+                <div id="planList" class="plan-list">
+                    <div class="empty-state">
+                        <i class="far fa-calendar-plus"></i>
+                        <h3>暂无工作计划</h3>
+                        <p>可从日历添加，或通过<a href="#importSection">文本导入</a>生成计划</p>
+                    </div>
                 </div>
-                <div class="stat-item">
-                    <div class="stat-value" id="expiredTasks">0</div>
-                    <div>已过期</div>
+
+            </section>
+        </main>
+
+        <dialog id="deleteDialog" aria-labelledby="deleteTitle" aria-describedby="deleteMessage">
+            <form method="dialog">
+                <h2 id="deleteTitle">确认删除</h2>
+                <p id="deleteMessage"></p>
+                <div class="dialog-actions">
+                    <button class="btn btn-secondary" value="cancel" autofocus>取消</button>
+                    <button class="btn btn-danger" value="delete">删除</button>
                 </div>
-            </div>
-        </div>
-        
+            </form>
+        </dialog>
+
         <div class="loader" id="loader">
             <div class="spinner"></div>
             <p>正在处理...</p>
@@ -2277,7 +2564,7 @@
     </div>
     
     <!-- 底部导航栏 -->
-    <div class="bottom-nav">
+    <nav class="bottom-nav" aria-label="计划操作">
         <button id="addRowBtn" class="btn btn-success">
             <i class="fas fa-plus"></i> 添加
         </button>
@@ -2290,7 +2577,9 @@
         <button id="exportBtn" class="btn btn-export">
             <i class="fas fa-file-excel"></i> 导出
         </button>
-    </div>
+    </nav>
+
+    <p id="actionStatus" class="action-status" role="status"></p>
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
@@ -2459,11 +2748,9 @@
             
             // 初始化
             function init() {
-                // 从本地存储加载数据
-                loadFromLocalStorage();
-                
-                // 绑定事件
                 bindEvents();
+                setupFixedEventDelegation();
+                loadFromLocalStorage();
                 
                 // 初始化日历
                 renderCalendar();
@@ -2478,14 +2765,8 @@
                 filterPlansByDate(selectedDate);
                 
                 // 初始化通知检查
-                requestNotificationPermission();
                 startNotificationChecker();
-                
-                // 检查是否支持震动
                 checkVibrationSupport();
-                
-                // 初始化事件委托 - 使用新的修复方法
-                setupFixedEventDelegation();
             }
             
             // 使用新的修复的事件委托方法
@@ -2499,9 +2780,49 @@
                 document.addEventListener('touchstart', handleTouchStart, { passive: true });
             }
             
+            const actionStatus = document.getElementById('actionStatus');
+            const deleteDialog = document.getElementById('deleteDialog');
+            let actionStatusTimer;
+
+            function showActionStatus(message) {
+                actionStatus.textContent = message;
+                clearTimeout(actionStatusTimer);
+                actionStatusTimer = setTimeout(() => { actionStatus.textContent = ''; }, 3000);
+            }
+
+            function confirmDeletion(message) {
+                if (typeof deleteDialog.showModal !== 'function') {
+                    return Promise.resolve(window.confirm(message));
+                }
+                document.getElementById('deleteMessage').textContent = message;
+                deleteDialog.returnValue = '';
+                deleteDialog.showModal();
+                return new Promise(resolve => {
+                    deleteDialog.addEventListener('close', () => {
+                        resolve(deleteDialog.returnValue === 'delete');
+                    }, { once: true });
+                });
+            }
+
+            function removePlans(ids) {
+                const remaining = plans.filter(plan => !ids.has(plan.id));
+                const count = plans.length - remaining.length;
+                if (!count) return;
+                plans = remaining;
+                ids.forEach(id => selectedPlans.delete(id));
+                saveToLocalStorage();
+                renderCalendar();
+                rerenderCurrentView();
+                updateStats();
+                updateSelectedCount();
+                updateBatchDeleteButton();
+                showActionStatus(`已删除 ${count} 个计划`);
+            }
+
             // 处理文档点击事件
-            function handleDocumentClick(e) {
+            async function handleDocumentClick(e) {
                 const target = e.target;
+                if (!(target instanceof Element)) return;
                 const closest = target.closest.bind(target);
                 
                 // 文件上传按钮
@@ -2538,22 +2859,12 @@
                     const fileIndex = parseInt(deleteFileBtn.getAttribute('data-file-index'));
                     const plan = plans.find(p => p.id === planId);
                     
-                    if (plan && plan.files && plan.files[fileIndex]) {
-                        if (confirm(`确定要删除文件 "${plan.files[fileIndex].name}" 吗？`)) {
-                            plan.files.splice(fileIndex, 1);
-                            saveToLocalStorage();
-                            
-                            // 重新渲染当前视图
-                            rerenderCurrentView();
-                            
-                            Toastify({
-                                text: "文件已删除",
-                                duration: 3000,
-                                gravity: "top",
-                                position: "center",
-                                backgroundColor: "linear-gradient(to right, #ff5e62, #ff9966)",
-                            }).showToast();
-                        }
+                    const file = plan?.files[fileIndex];
+                    if (file && await confirmDeletion(`确定要删除附件「${file.name}」吗？`)) {
+                        plan.files = plan.files.filter(attachment => attachment !== file);
+                        saveToLocalStorage();
+                        rerenderCurrentView();
+                        showActionStatus('附件已删除');
                     }
                     return;
                 }
@@ -2564,26 +2875,8 @@
                     e.preventDefault();
                     const planId = parseInt(deletePlanBtn.getAttribute('data-id'));
                     
-                    if (confirm('确定要删除这个计划吗？')) {
-                        plans = plans.filter(p => p.id !== planId);
-                        selectedPlans.delete(planId);
-                        
-                        // 更新日历
-                        renderCalendar();
-                        
-                        // 重新渲染当前视图
-                        rerenderCurrentView();
-                        
-                        updateStats();
-                        saveToLocalStorage();
-                        
-                        Toastify({
-                            text: "计划已删除",
-                            duration: 3000,
-                            gravity: "top",
-                            position: "center",
-                            backgroundColor: "linear-gradient(to right, #ff5e62, #ff9966)",
-                        }).showToast();
+                    if (plans.some(plan => plan.id === planId) && await confirmDeletion('确定要删除这个计划吗？')) {
+                        removePlans(new Set([planId]));
                     }
                     return;
                 }
@@ -2758,13 +3051,7 @@
                             }
 
                             rerenderCurrentView();
-                            Toastify({
-                                text: `已添加 ${attachments.length} 个文件`,
-                                duration: 3000,
-                                gravity: "top",
-                                position: "center",
-                                backgroundColor: "linear-gradient(to right, #00b09b, #96c93d)",
-                            }).showToast();
+                            showActionStatus(`已添加 ${attachments.length} 个文件`);
                         } catch (error) {
                             console.error('保存附件失败:', error);
                             alert('附件未保存，请检查文件能否读取，或减少附件大小后重试');
@@ -2943,14 +3230,12 @@
                 notificationToggle.addEventListener('change', function() {
                     notificationEnabled = this.checked;
                     saveSettings();
-                    if (notificationEnabled) {
-                        requestNotificationPermission();
-                    }
                 });
                 
                 vibrationToggle.addEventListener('change', function() {
                     vibrationEnabled = this.checked;
                     saveSettings();
+                    checkVibrationSupport();
                 });
                 
                 document.addEventListener('click', unlockNotificationAudio, true);
@@ -3360,13 +3645,7 @@
                 saveToLocalStorage();
                 updateStats();
                 
-                Toastify({
-                    text: "计划已添加",
-                    duration: 3000,
-                    gravity: "top",
-                    position: "center",
-                    backgroundColor: "linear-gradient(to right, #00b09b, #96c93d)",
-                }).showToast();
+                showActionStatus("计划已添加");
             }
             
             // 获取指定日期的所有计划（包括跨日期计划）
@@ -3625,13 +3904,7 @@
                     
                     // 显示结果消息
                     if (newPlans.length > 0) {
-                        Toastify({
-                            text: `成功导入 ${newPlans.length} 个新计划`,
-                            duration: 3000,
-                            gravity: "top",
-                            position: "center",
-                            backgroundColor: "linear-gradient(to right, #00b09b, #96c93d)",
-                        }).showToast();
+                        showActionStatus(`成功导入 ${newPlans.length} 个新计划`);
                     }
                     
                     // 如果有重复的计划，显示提示
@@ -4180,7 +4453,7 @@
             }
             
             // 排序并渲染计划列表
-            function sortAndRenderPlans() {
+            function sortPlans() {
                 // 按计划类型和开始时间排序
                 plans.sort((a, b) => {
                     // 首先按计划类型排序（短期->中期->长期）
@@ -4195,18 +4468,16 @@
                     return a.startTime - b.startTime;
                 });
                 
+            }
+
+            function sortAndRenderPlans() {
+                sortPlans();
                 // 重新渲染当前视图
                 rerenderCurrentView();
                 
                 saveToLocalStorage();
                 
-                Toastify({
-                    text: "已按计划类型和时间顺序排序",
-                    duration: 3000,
-                    gravity: "top",
-                    position: "center",
-                    backgroundColor: "linear-gradient(to right, #4b6cb7, #182848)",
-                }).showToast();
+                showActionStatus("已按计划类型和时间顺序排序");
             }
             
             // 渲染计划列表
@@ -4218,7 +4489,7 @@
                         <div class="empty-state">
                             <i class="far fa-calendar-plus"></i>
                             <h3>暂无工作计划</h3>
-                            <p>请在上方导入文本并点击"生成计划表"</p>
+                            <p>可从日历添加，或通过<a href="#importSection">文本导入</a>生成计划</p>
                         </div>
                     `;
                     return;
@@ -4377,7 +4648,12 @@
                     });
                 }
                 
+                const openDetails = new Set(Array.from(planList.querySelectorAll('.plan-details[open]'),
+                    details => details.dataset.id));
                 planList.innerHTML = planHTML;
+                planList.querySelectorAll('.plan-details').forEach(details => {
+                    details.open = openDetails.has(details.dataset.id);
+                });
                 
                 // 绑定折叠事件
                 if (showAll && !filteredByDate && !filteredByFilter) {
@@ -4501,10 +4777,10 @@
                                 </div>
                                 <div class="file-actions">
                                     <button class="file-action-btn preview-file" data-plan-id="${plan.id}" data-file-index="${index}" title="预览">
-                                        <i class="fas fa-eye"></i>
+                                        预览
                                     </button>
                                     <button class="file-action-btn delete-file" data-plan-id="${plan.id}" data-file-index="${index}" title="删除">
-                                        <i class="fas fa-trash"></i>
+                                        删除
                                     </button>
                                 </div>
                             </div>
@@ -4555,25 +4831,23 @@
                                         <input type="checkbox" class="custom-checkbox" ${plan.completed ? 'checked' : ''} data-id="${plan.id}">
                                     </div>
                                 </div>
+                                <button type="button" class="action-btn delete" aria-label="删除计划" title="删除计划" data-id="${plan.id}">
+                                    删除
+                                </button>
                             </div>
                         </div>
                         
                         <div class="plan-content" contenteditable="true" data-id="${plan.id}">${escapeHtml(plan.content)}</div>
                         
-                        <div class="plan-notes" contenteditable="true" placeholder="点击添加备注" data-id="${plan.id}">${escapeHtml(plan.notes)}</div>
-                        
-                        ${fileUploadHTML}
-                        
-                        ${reasonSelectorHTML}
-                        
-                        <div class="plan-actions">
-                            ${renderDateRangeInputs(plan)}
-                            <div>
-                                <button class="action-btn delete" title="删除" data-id="${plan.id}">
-                                    <i class="fas fa-trash"></i>
-                                </button>
+                        <details class="plan-details" data-id="${plan.id}">
+                            <summary>时间、备注与附件${plan.files?.length ? `（${plan.files.length} 个附件）` : ''}</summary>
+                            <div class="plan-notes" contenteditable="true" aria-label="备注" placeholder="点击添加备注" data-id="${plan.id}">${escapeHtml(plan.notes)}</div>
+                            ${fileUploadHTML}
+                            ${reasonSelectorHTML}
+                            <div class="plan-actions">
+                                ${renderDateRangeInputs(plan)}
                             </div>
-                        </div>
+                        </details>
                     </div>
                 `;
             }
@@ -4644,7 +4918,7 @@
                 
                 if (isSameDay) {
                     return `
-                        <div class="time-inputs">
+                        <div class="time-inputs same-day">
                             <input type="date" class="date-input start-date" value="${startDateStr}" data-id="${plan.id}">
                             <input type="time" class="time-input start-time" value="${startTimeStr}" data-id="${plan.id}">
                             <span style="color: #6c757d;">-</span>
@@ -4820,6 +5094,10 @@
             
             // 导出为Excel
             function exportToExcel() {
+                if (typeof XLSX === 'undefined') {
+                    showActionStatus('Excel 组件暂时无法加载，请刷新后重试。');
+                    return;
+                }
                 if (plans.length === 0) {
                     alert('没有可导出的计划');
                     return;
@@ -4934,13 +5212,7 @@
                     
                     hideLoader();
                     
-                    Toastify({
-                        text: `已导出 ${plans.length} 个计划到Excel`,
-                        duration: 3000,
-                        gravity: "top",
-                        position: "center",
-                        backgroundColor: "linear-gradient(to right, #00b09b, #96c93d)",
-                    }).showToast();
+                    showActionStatus(`已导出 ${plans.length} 个计划到Excel`);
                 }, 500);
             }
             
@@ -5030,44 +5302,18 @@
             }
             
             // 批量删除计划
-            function batchDeletePlans() {
+            async function batchDeletePlans() {
                 if (selectedPlans.size === 0) {
                     alert('请先选择要删除的计划');
                     return;
                 }
-                
-                if (confirm(`确定要删除选中的 ${selectedPlans.size} 个计划吗？`)) {
-                    // 保存要删除的计划ID
-                    const plansToDelete = [...selectedPlans];
-                    
-                    // 过滤出未选中的计划
-                    plans = plans.filter(plan => !selectedPlans.has(plan.id));
-                    
-                    // 清空选中集合
-                    selectedPlans.clear();
-                    
-                    // 更新日历
-                    renderCalendar();
-                    
-                    // 重新渲染当前视图
-                    rerenderCurrentView();
-                    
-                    updateStats();
-                    saveToLocalStorage();
-                    
-                    Toastify({
-                        text: `已删除 ${plansToDelete.length} 个计划`,
-                        duration: 3000,
-                        gravity: "top",
-                        position: "center",
-                        backgroundColor: "linear-gradient(to right, #ff5e62, #ff9966)",
-                    }).showToast();
-                    
-                    // 退出批量模式
+                const ids = new Set(selectedPlans);
+                if (await confirmDeletion(`确定要删除选中的 ${ids.size} 个计划吗？`)) {
+                    removePlans(ids);
                     cancelBatchMode();
                 }
             }
-            
+
             // 显示统计模态框
             function showStatsModal() {
                 statsModal.style.display = 'flex';
@@ -5076,6 +5322,10 @@
             
             // 更新统计图表
             function updateStatsChart(period) {
+                if (typeof Chart === 'undefined') {
+                    reasonStats.textContent = '图表暂时无法加载，请刷新后重试。';
+                    return;
+                }
                 // 获取未完成的计划
                 const incompletePlans = plans.filter(plan => !plan.completed && plan.incompleteReason);
                 
@@ -5278,29 +5528,36 @@
                 expiredTasksEl.textContent = expired;
             }
             
-            // 请求通知权限
             function requestNotificationPermission() {
-                if (!notificationEnabled) return;
-                
-                if ('Notification' in window) {
-                    if (Notification.permission === 'default') {
-                        Notification.requestPermission().then(permission => {
-                            if (permission === 'granted') {
-                                console.log('通知权限已授予');
-                            }
-                        }).catch(() => {});
-                    }
+                if (!notificationEnabled || !('Notification' in window) || Notification.permission !== 'default') return;
+                try {
+                    Notification.requestPermission().catch(() => {});
+                } catch (error) {
+                    console.warn('浏览器通知权限不可用', error);
                 }
             }
-            
-            // 检查震动支持
+
+            const vibrationPattern = [200, 100, 300];
+            const vibrationStatus = document.getElementById('vibrationStatus');
+
             function checkVibrationSupport() {
-                if (!('vibrate' in navigator)) {
-                    vibrationToggle.disabled = true;
-                    vibrationToggle.parentElement.querySelector('label').innerHTML += ' <span style="color: #dc3545; font-size: 0.8rem;">(设备不支持)</span>';
+                const supported = typeof navigator.vibrate === 'function';
+                vibrationToggle.disabled = !supported;
+                vibrationToggle.checked = supported && vibrationEnabled;
+                vibrationStatus.textContent = supported ? '' : '当前浏览器不支持网页震动，仍可使用提示音。';
+            }
+
+            function vibrateForNotification() {
+                if (!vibrationEnabled) return 'off';
+                if (typeof navigator.vibrate !== 'function') return 'unsupported';
+                if (document.visibilityState !== 'visible') return 'hidden';
+                try {
+                    return navigator.vibrate(vibrationPattern) ? 'accepted' : 'blocked';
+                } catch (error) {
+                    return 'blocked';
                 }
             }
-            
+
             async function unlockNotificationAudio() {
                 if (!notificationEnabled) return;
                 const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -5340,29 +5597,48 @@
                 }
             }
 
-            // 发送通知
+            let notificationWorker;
+
+            async function showSystemNotification(title, body, tag, vibration) {
+                if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+                const needsVibration = vibrationEnabled && vibration !== 'accepted';
+                const options = needsVibration
+                    ? { body, tag, vibrate: vibrationPattern }
+                    : { body, tag, silent: true };
+
+                // 移动浏览器通过 Service Worker 显示系统通知。
+                if ('serviceWorker' in navigator && (needsVibration || /Android|iPhone|iPad/.test(navigator.userAgent))) {
+                    try {
+                        notificationWorker ??= navigator.serviceWorker.register('./reminders-sw.js')
+                            .then(() => navigator.serviceWorker.ready);
+                        const registration = await notificationWorker;
+                        await registration.showNotification(title, options);
+                        return true;
+                    } catch (error) {
+                        notificationWorker = null;
+                    }
+                }
+                try {
+                    const notification = new Notification(title, options);
+                    notification.onclick = () => {
+                        window.focus();
+                        notification.close();
+                    };
+                    setTimeout(() => notification.close(), 5000);
+                } catch (error) {
+                    console.warn('系统通知不可用', error);
+                }
+                return false;
+            }
+
             function sendNotification(title, body, tag = 'work-plan-notification') {
                 if (!notificationEnabled) return;
 
                 showInPageNotification(title, body);
-                if (vibrationEnabled && typeof navigator.vibrate === 'function') {
-                    navigator.vibrate([180, 90, 250]);
-                }
+                const vibration = vibrateForNotification();
                 playNotificationSound();
-
-                if ('Notification' in window && Notification.permission === 'granted') {
-                    try {
-                        const notification = new Notification(title, { body, tag });
-                        notification.onclick = function() {
-                            window.focus();
-                            this.close();
-                        };
-                        setTimeout(() => notification.close(), 5000);
-                    } catch (error) {
-                        // 某些移动浏览器只允许由 Service Worker 创建系统通知。
-                        console.warn('系统通知不可用', error);
-                    }
-                }
+                const systemNotification = showSystemNotification(title, body, tag, vibration);
+                return { vibration, systemNotification };
             }
 
             // 显示页面内通知
@@ -5411,15 +5687,24 @@
                     alert('请先启用通知提醒');
                     return;
                 }
-                sendNotification('测试通知', '这是一个测试通知，确认您的通知功能正常工作。');
-                
-                Toastify({
-                    text: "已发送测试通知",
-                    duration: 3000,
-                    gravity: "top",
-                    position: "center",
-                    backgroundColor: "linear-gradient(to right, #4b6cb7, #182848)",
-                }).showToast();
+                const { vibration, systemNotification } = sendNotification('测试通知', '请检查是否听到提示音或感到震动。');
+                const messages = {
+                    accepted: '浏览器已接受震动请求。如果没有震感，请检查系统震动及勿扰设置。',
+                    blocked: '浏览器拒绝了震动请求。请在手机浏览器打开网页，并检查系统震动设置。',
+                    unsupported: '当前浏览器不支持网页震动，仍可使用提示音。',
+                    off: '震动已关闭。开启「震动提醒」后可重新测试。',
+                    hidden: '请保持网页在前台，再点击测试。'
+                };
+                vibrationStatus.textContent = messages[vibration];
+                if (vibration === 'blocked' || vibration === 'unsupported') {
+                    const testMessage = vibrationStatus.textContent;
+                    systemNotification.then(sent => {
+                        if (sent && vibrationStatus.textContent === testMessage) {
+                            vibrationStatus.textContent += ' 已发送系统通知，震动由手机的通知设置决定。';
+                        }
+                    });
+                }
+                requestNotificationPermission();
             }
             
             function setupVoiceInput() {
@@ -5678,7 +5963,7 @@
                     currentDisplayedPlans = plans;
                     
                     // 排序计划
-                    sortAndRenderPlans();
+                    sortPlans();
                 }
                 
                 // 加载设置
