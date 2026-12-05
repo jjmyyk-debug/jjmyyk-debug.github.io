@@ -2614,7 +2614,7 @@
             }
             
             // 处理文档变化事件
-            function handleDocumentChange(e) {
+            async function handleDocumentChange(e) {
                 const target = e.target;
                 
                 // 批量选择复选框
@@ -2710,60 +2710,42 @@
                     const plan = plans.find(p => p.id === planId);
                     
                     if (plan && target.files.length > 0) {
-                        // 读取文件
                         const files = Array.from(target.files);
-                        let filesProcessed = 0;
-                        const totalFiles = files.length;
-                        
-                        showLoader();
-                        
-                        files.forEach(file => {
-                            readFileAsBase64(file).then(base64Data => {
-                                const fileData = {
-                                    name: file.name,
-                                    type: file.type,
-                                    size: file.size,
-                                    lastModified: file.lastModified,
-                                    data: base64Data
-                                };
-                                
-                                if (!plan.files) {
-                                    plan.files = [];
-                                }
-                                
-                                plan.files.push(fileData);
-                                filesProcessed++;
-                                
-                                // 所有文件都处理完毕
-                                if (filesProcessed === totalFiles) {
-                                    saveToLocalStorage();
-                                    
-                                    // 重新渲染当前视图
-                                    rerenderCurrentView();
-                                    
-                                    hideLoader();
-                                    
-                                    Toastify({
-                                        text: `已添加 ${totalFiles} 个文件`,
-                                        duration: 3000,
-                                        gravity: "top",
-                                        position: "center",
-                                        backgroundColor: "linear-gradient(to right, #00b09b, #96c93d)",
-                                    }).showToast();
-                                }
-                            }).catch(error => {
-                                console.error('读取文件失败:', error);
-                                filesProcessed++;
-                                
-                                if (filesProcessed === totalFiles) {
-                                    hideLoader();
-                                    alert('部分文件读取失败，请重试');
-                                }
-                            });
-                        });
-                        
-                        // 重置文件输入
                         target.value = '';
+                        showLoader();
+                        try {
+                            const attachments = await Promise.all(files.map(async file => ({
+                                name: file.name,
+                                type: file.type,
+                                size: file.size,
+                                lastModified: file.lastModified,
+                                data: await readFileAsBase64(file)
+                            })));
+                            if (!plans.includes(plan)) return;
+
+                            const previousFiles = plan.files;
+                            plan.files = [...(previousFiles || []), ...attachments];
+                            try {
+                                saveToLocalStorage();
+                            } catch (error) {
+                                plan.files = previousFiles;
+                                throw error;
+                            }
+
+                            rerenderCurrentView();
+                            Toastify({
+                                text: `已添加 ${attachments.length} 个文件`,
+                                duration: 3000,
+                                gravity: "top",
+                                position: "center",
+                                backgroundColor: "linear-gradient(to right, #00b09b, #96c93d)",
+                            }).showToast();
+                        } catch (error) {
+                            console.error('保存附件失败:', error);
+                            alert('附件未保存，请检查文件能否读取，或减少附件大小后重试');
+                        } finally {
+                            hideLoader();
+                        }
                     }
                     return;
                 }
@@ -2816,45 +2798,47 @@
                 const plan = plans.find(p => p.id === planId);
                 
                 if (plan) {
-                    if (target.classList.contains('start-date') || target.classList.contains('end-date')) {
-                        const dateValue = target.value;
-                        const [year, month, day] = dateValue.split('-').map(Number);
-                        
-                        if (target.classList.contains('start-date')) {
-                            plan.startTime.setFullYear(year, month - 1, day);
-                        } else {
-                            plan.endTime.setFullYear(year, month - 1, day);
-                            
-                            // 确保结束时间在开始时间之后
-                            if (plan.endTime <= plan.startTime) {
-                                plan.endTime.setDate(plan.endTime.getDate() + 1);
-                                target.value = formatDateForInput(plan.endTime);
-                            }
+                    const isStart = target.classList.contains('start-date') || target.classList.contains('start-time');
+                    const isDate = target.type === 'date';
+                    const previous = isStart ? plan.startTime : plan.endTime;
+                    if (!target.value) {
+                        target.value = isDate ? formatDateForInput(previous) : formatTime(previous);
+                        return;
+                    }
+
+                    const changed = new Date(previous);
+                    if (isDate) {
+                        const [year, month, day] = target.value.split('-').map(Number);
+                        changed.setFullYear(year, month - 1, day);
+                    } else {
+                        const [hours, minutes] = target.value.split(':').map(Number);
+                        changed.setHours(hours, minutes, 0, 0);
+                    }
+
+                    if (isStart) {
+                        const sameDay = plan.startTime.toDateString() === plan.endTime.toDateString();
+                        if (isDate && sameDay) {
+                            plan.endTime.setFullYear(changed.getFullYear(), changed.getMonth(), changed.getDate());
                         }
-                    } else if (target.classList.contains('start-time') || target.classList.contains('end-time')) {
-                        const timeValue = target.value;
-                        const [hours, minutes] = timeValue.split(':').map(Number);
-                        
-                        if (target.classList.contains('start-time')) {
-                            plan.startTime.setHours(hours, minutes, 0, 0);
-                            plan.hasSpecificTime = true;
-                        } else {
-                            plan.endTime.setHours(hours, minutes, 0, 0);
-                            plan.hasSpecificTime = true;
-                            
-                            // 确保结束时间在开始时间之后
-                            if (plan.endTime <= plan.startTime) {
-                                plan.endTime.setDate(plan.endTime.getDate() + 1);
-                                target.value = formatTime(plan.endTime);
-                            }
+                        plan.startTime = changed;
+                    } else {
+                        plan.endTime = changed;
+                    }
+
+                    if (plan.endTime <= plan.startTime) {
+                        plan.endTime.setFullYear(plan.startTime.getFullYear(), plan.startTime.getMonth(), plan.startTime.getDate());
+                        if (plan.endTime <= plan.startTime) {
+                            plan.endTime.setDate(plan.endTime.getDate() + 1);
                         }
                     }
-                    
+                    if (!isDate) plan.hasSpecificTime = true;
+
                     // 更新计划类型
                     plan.planType = getPlanType(plan.startTime, plan.endTime);
                     
                     // 重置通知状态
                     plan.notified = false;
+                    plan.endNotified = false;
                     saveToLocalStorage();
                     updateStats();
                     
@@ -2894,13 +2878,13 @@
                 
                 // 日历导航按钮事件
                 prevMonthBtn.addEventListener('click', () => {
-                    currentDate.setMonth(currentDate.getMonth() - 1);
+                    currentDate.setMonth(currentDate.getMonth() - 1, 1);
                     renderCalendar();
                     updateAlmanac(currentDate);
                 });
                 
                 nextMonthBtn.addEventListener('click', () => {
-                    currentDate.setMonth(currentDate.getMonth() + 1);
+                    currentDate.setMonth(currentDate.getMonth() + 1, 1);
                     renderCalendar();
                     updateAlmanac(currentDate);
                 });
@@ -3267,6 +3251,11 @@
                 }
                 
                 const dateValue = quickAddDate.value;
+                if (!dateValue) {
+                    alert('请选择日期');
+                    quickAddDate.focus();
+                    return;
+                }
                 const [year, month, day] = dateValue.split('-').map(Number);
                 
                 let startTime, endTime;
@@ -3571,7 +3560,7 @@
                         const plan = parsePlanLine(line, index);
                         if (plan) {
                             // 检查是否重复
-                            const isDuplicate = checkDuplicatePlan(plan);
+                            const isDuplicate = checkDuplicatePlan(plan, [...plans, ...newPlans]);
                             
                             if (isDuplicate) {
                                 duplicatePlans.push({
@@ -3624,9 +3613,9 @@
             }
             
             // 检查计划是否重复
-            function checkDuplicatePlan(newPlan) {
+            function checkDuplicatePlan(newPlan, existingPlans) {
                 // 比较开始时间、结束时间和内容是否相同
-                return plans.some(existingPlan => {
+                return existingPlans.some(existingPlan => {
                     // 比较开始时间（精确到分钟）
                     const startTimeMatch = 
                         existingPlan.startTime.getFullYear() === newPlan.startTime.getFullYear() &&
@@ -3663,7 +3652,7 @@
                 for (let i = 0; i < displayCount; i++) {
                     warningHTML += `
                         <div class="duplicate-item">
-                            第${duplicatePlans[i].index}行: ${duplicatePlans[i].line}
+                            第${duplicatePlans[i].index}行: ${escapeHtml(duplicatePlans[i].line)}
                         </div>
                     `;
                 }
@@ -3763,7 +3752,7 @@
                 let nextMonthOffset = 1; // 下月偏移
                 
                 // 处理相对日期关键词
-                for (const [keyword, value] of Object.entries(dateKeywords)) {
+                for (const [keyword, value] of Object.entries(dateKeywords).sort(([a], [b]) => b.length - a.length)) {
                     if (line.includes(keyword)) {
                         // 处理周范围
                         if (value.type === 'week_range') {
@@ -3974,24 +3963,19 @@
                     startTime.setHours(adjustedStartHour, startMinuteNum, 0, 0);
                     
                     // 设置结束时间
-                    endTime = new Date(startDate);
+                    endTime = new Date(endDate);
                     let adjustedEndHour = endHourNum;
                     if (isAfternoon && adjustedEndHour < 12) {
                         adjustedEndHour += 12;
                     }
                     endTime.setHours(adjustedEndHour, endMinuteNum, 0, 0);
                     
-                    // 如果结束时间小于或等于开始时间，则结束时间设为当日23:59:59
                     if (endTime <= startTime) {
-                        // 如果是当天，结束时间设为当日23:59:59
-                        if (endTime.getDate() === startTime.getDate()) {
-                            endTime.setHours(23, 59, 59, 999);
-                        } else {
-                            // 如果是跨天，结束时间设为次日
-                            endTime.setDate(endTime.getDate() + 1);
-                        }
+                        endTime = new Date(startTime);
+                        endTime.setHours(adjustedEndHour, endMinuteNum, 0, 0);
+                        endTime.setDate(endTime.getDate() + 1);
                     }
-                    
+
                     // 从行中移除时间范围
                     line = line.replace(timeRangeMatch[0], '').trim();
                 } 
@@ -4018,7 +4002,7 @@
                         startTime.setHours(adjustedHour, minuteNum, 0, 0);
                         
                         // 默认持续到当天23:59:59
-                        endTime = new Date(startTime);
+                        endTime = new Date(endDate);
                         endTime.setHours(23, 59, 59, 999);
                         
                         // 从行中移除时间
@@ -4081,18 +4065,8 @@
                 const now = new Date();
                 const currentDay = now.getDay(); // 0=周日, 1=周一, ..., 6=周六
                 
-                let daysToAdd = targetDay - currentDay;
-                if (daysToAdd <= 0) {
-                    if (isThisWeek) {
-                        // 本周已经过去，下周
-                        daysToAdd += 7;
-                    } else {
-                        // 下周
-                        daysToAdd += 7;
-                    }
-                }
-                
-                return daysToAdd;
+                if (isThisWeek) return (targetDay - currentDay + 7) % 7;
+                return 7 + (targetDay + 6) % 7 - (currentDay + 6) % 7;
             }
             
             // 获取周范围（周一至周日）
@@ -4101,9 +4075,9 @@
                 const currentDay = now.getDay(); // 0=周日, 1=周一, ..., 6=周六
                 
                 // 计算本周一的日期
-                const daysToMonday = (1 - currentDay + 7) % 7;
+                const daysSinceMonday = (currentDay + 6) % 7;
                 const monday = new Date(now);
-                monday.setDate(now.getDate() + daysToMonday + (weekOffset * 7));
+                monday.setDate(now.getDate() - daysSinceMonday + (weekOffset * 7));
                 monday.setHours(0, 1, 0, 0); // 00:01
                 
                 // 计算本周日的日期
@@ -4123,7 +4097,7 @@
                 const currentDay = now.getDay(); // 0=周日, 1=周一, ..., 6=周六
                 
                 // 计算本周六的日期
-                const daysToSaturday = (6 - currentDay + 7) % 7;
+                const daysToSaturday = 5 - (currentDay + 6) % 7;
                 const saturday = new Date(now);
                 saturday.setDate(now.getDate() + daysToSaturday + (weekendOffset * 7));
                 saturday.setHours(0, 1, 0, 0); // 00:01
@@ -4506,7 +4480,7 @@
                             <div class="file-item">
                                 <i class="${fileIcon} file-icon"></i>
                                 <div class="file-info">
-                                    <div class="file-name" title="${file.name}">${file.name}</div>
+                                    <div class="file-name" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</div>
                                     <div class="file-size">${fileSize}</div>
                                 </div>
                                 <div class="file-actions">
@@ -4712,7 +4686,8 @@
                     downloadFileBtn.dataset.fileName = file.name;
                 } else if (file.type === 'text/plain') {
                     // 文本文件预览
-                    const textContent = atob(file.data.split(',')[1]);
+                    const bytes = Uint8Array.from(atob(file.data.split(',')[1]), char => char.charCodeAt(0));
+                    const textContent = new TextDecoder().decode(bytes);
                     const pre = document.createElement('pre');
                     pre.textContent = textContent;
                     pre.style.whiteSpace = 'pre-wrap';
@@ -4731,8 +4706,8 @@
                     filePreviewBody.innerHTML = `
                         <div class="preview-other">
                             <i class="${getFileIcon(file.type)}"></i>
-                            <h3>${file.name}</h3>
-                            <p>文件类型: ${file.type}</p>
+                            <h3>${escapeHtml(file.name)}</h3>
+                            <p>文件类型: ${escapeHtml(file.type)}</p>
                             <p>文件大小: ${formatFileSize(file.size)}</p>
                             <p>该文件类型不支持预览，请下载后查看</p>
                         </div>
@@ -5349,7 +5324,7 @@
                         </button>
                     </div>
                     <div class="notification-body">
-                        <div class="notification-content">${body}</div>
+                        <div class="notification-content">${escapeHtml(body)}</div>
                     </div>
                 `;
                 
@@ -5394,7 +5369,7 @@
                 const now = new Date();
                 
                 plans.forEach(plan => {
-                    if (plan.completed || plan.notified) return;
+                    if (plan.completed) return;
                     
                     // 检查计划是否即将开始（15分钟内）
                     const timeUntilStart = plan.startTime - now;
@@ -5405,7 +5380,7 @@
                     const minutesUntilEnd = timeUntilEnd / (1000 * 60);
                     
                     // 发送开始提醒
-                    if (minutesUntilStart > 0 && minutesUntilStart <= 15) {
+                    if (!plan.notified && minutesUntilStart > 0 && minutesUntilStart <= 15) {
                         sendNotification(
                             '计划即将开始',
                             `${formatTime(plan.startTime)} ${plan.content} 即将开始`,
@@ -5415,12 +5390,13 @@
                     }
                     
                     // 发送结束提醒
-                    if (minutesUntilEnd > 0 && minutesUntilEnd <= 15) {
+                    if (!plan.endNotified && minutesUntilEnd > 0 && minutesUntilEnd <= 15) {
                         sendNotification(
                             '计划即将结束',
                             `${formatTime(plan.endTime)} ${plan.content} 即将结束`,
                             `plan-end-${plan.id}`
                         );
+                        plan.endNotified = true;
                     }
                 });
                 
@@ -5529,10 +5505,6 @@
             
             // 辅助函数：格式化时间
             function formatTime(date) {
-                // 如果时间是0点，可能表示全天任务
-                if (date.getHours() === 0 && date.getMinutes() <= 1) {
-                    return '';
-                }
                 const hours = date.getHours().toString().padStart(2, '0');
                 const minutes = date.getMinutes().toString().padStart(2, '0');
                 return `${hours}:${minutes}`;
@@ -5589,7 +5561,7 @@
             function escapeHtml(text) {
                 const div = document.createElement('div');
                 div.textContent = text;
-                return div.innerHTML;
+                return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
             }
             
             // 初始化应用
