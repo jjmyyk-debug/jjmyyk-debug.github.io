@@ -2011,7 +2011,7 @@
                 </button>
             </div>
             <div style="margin-top: 10px; font-size: 0.85rem; color: #6c757d;">
-                <i class="fas fa-info-circle"></i> 计划开始前15分钟和结束时将发送通知提醒
+                <i class="fas fa-info-circle"></i> 提醒会播放声音，支持震动的设备也可开启震动。请先点击「测试通知」启用声音，并保持页面在前台。
             </div>
         </div>
         
@@ -2389,6 +2389,7 @@
             let notificationEnabled = true;
             let vibrationEnabled = true;
             let notificationInterval = null;
+            let notificationAudio = null;
             
             // 当前显示的计划（可能是筛选后的）
             let currentDisplayedPlans = [];
@@ -2405,18 +2406,21 @@
                 '8-1': '建军节',
                 '9-10': '教师节',
                 '10-1': '国庆节',
-                '12-25': '圣诞节',
-                // 农历节日（根据阳历年份会变化，这里使用固定日期示例）
-                '1-15': '元宵节',
-                '4-5': '清明节',
-                '5-5': '端午节',
-                '8-15': '中秋节',
-                '12-30': '除夕'
+                '12-25': '圣诞节'
             };
             
-            // 农历月名称
-            const lunarMonths = ['正月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '冬月', '腊月'];
-            
+            const lunarFormatter = new Intl.DateTimeFormat('zh-CN', {
+                calendar: 'chinese', timeZone: 'Asia/Shanghai', month: 'long', day: 'numeric'
+            });
+            const lunarHolidays = {
+                '正月-1': '春节',
+                '正月-15': '元宵节',
+                '五月-5': '端午节',
+                '七月-7': '七夕节',
+                '八月-15': '中秋节',
+                '九月-9': '重阳节'
+            };
+
             // 农历日名称
             const lunarDays = ['初一', '初二', '初三', '初四', '初五', '初六', '初七', '初八', '初九', '初十',
                               '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十',
@@ -2816,8 +2820,8 @@
                     }
 
                     if (isStart) {
-                        const sameDay = plan.startTime.toDateString() === plan.endTime.toDateString();
-                        if (isDate && sameDay) {
+                        const sameDay = !plan.endTime || plan.startTime.toDateString() === plan.endTime.toDateString();
+                        if (isDate && plan.endTime && sameDay) {
                             plan.endTime.setFullYear(changed.getFullYear(), changed.getMonth(), changed.getDate());
                         }
                         plan.startTime = changed;
@@ -2825,7 +2829,7 @@
                         plan.endTime = changed;
                     }
 
-                    if (plan.endTime <= plan.startTime) {
+                    if (plan.endTime && plan.endTime <= plan.startTime) {
                         plan.endTime.setFullYear(plan.startTime.getFullYear(), plan.startTime.getMonth(), plan.startTime.getDate());
                         if (plan.endTime <= plan.startTime) {
                             plan.endTime.setDate(plan.endTime.getDate() + 1);
@@ -2919,6 +2923,8 @@
                     saveSettings();
                 });
                 
+                document.addEventListener('click', unlockNotificationAudio, true);
+                document.addEventListener('keydown', unlockNotificationAudio, true);
                 testNotificationBtn.addEventListener('click', testNotification);
                 
                 // 文件预览事件
@@ -2981,13 +2987,8 @@
                 almanacDate.textContent = `${date.getFullYear()}年${month}月${day}日`;
                 almanacWeekday.textContent = weekdays[date.getDay()];
                 
-                // 获取农历（修正版）
-                const lunarDate = getLunarDate(date);
-                
-                // 获取节日（修正版）
-                const holidayKey = `${month}-${day}`;
-                const holiday = holidays[holidayKey] || '';
-                
+                const { lunarDate, holiday } = getCalendarLabels(date);
+
                 // 生成黄历内容
                 let almanacHTML = '';
                 
@@ -3033,34 +3034,44 @@
                 return shuffled.slice(0, count);
             }
             
-            // 获取农历日期（修正版）
-            function getLunarDate(date) {
-                // 使用一个简单的算法来近似农历日期
-                // 注意：这是一个简化的示例，真实的农历计算非常复杂
-                const year = date.getFullYear();
-                const month = date.getMonth() + 1;
-                const day = date.getDate();
-                
-                // 简单模拟：使用固定偏移量，但会根据年份和月份调整
-                // 这只是为了演示，真实的农历需要复杂的计算
-                const baseYear = 2024; // 基准年
-                const baseMonth = 1; // 基准月
-                const baseDay = 1; // 基准日
-                
-                // 计算与基准日的天数差
-                const baseDate = new Date(baseYear, baseMonth - 1, baseDay);
-                const diffDays = Math.floor((date - baseDate) / (1000 * 60 * 60 * 24));
-                
-                // 使用天数差来计算农历
-                const lunarMonthIndex = (Math.floor(diffDays / 30) + 1) % 12;
-                const lunarDayIndex = (diffDays % 30);
-                
-                const lunarMonth = lunarMonths[lunarMonthIndex] || lunarMonths[0];
-                const lunarDay = lunarDays[lunarDayIndex] || lunarDays[0];
-                
-                return `${lunarMonth}${lunarDay}`;
+            function getLunarParts(date) {
+                // 将日历格子的本地年月日映射到中国时区的同一公历日。
+                const calendarDate = new Date(0);
+                calendarDate.setUTCFullYear(date.getFullYear(), date.getMonth(), date.getDate());
+                const parts = lunarFormatter.formatToParts(calendarDate);
+                return {
+                    month: parts.find(part => part.type === 'month')?.value,
+                    day: Number(parts.find(part => part.type === 'day')?.value)
+                };
             }
-            
+
+            function getCalendarLabels(date) {
+                const lunar = getLunarParts(date);
+                const month = lunar.month === '十一月' ? '冬月' : lunar.month === '十二月' ? '腊月' : lunar.month;
+                const lunarDay = lunarDays[lunar.day - 1];
+                const lunarDate = month && lunarDay ? month + lunarDay : '—';
+                const labels = [
+                    holidays[`${date.getMonth() + 1}-${date.getDate()}`],
+                    lunarHolidays[`${lunar.month}-${lunar.day}`]
+                ];
+
+                if (lunar.day >= 29) {
+                    const tomorrow = new Date(date);
+                    tomorrow.setDate(tomorrow.getDate() + 1);
+                    const nextLunar = getLunarParts(tomorrow);
+                    if (nextLunar.month === '正月' && nextLunar.day === 1) labels.push('除夕');
+                }
+
+                const year = date.getFullYear();
+                if (date.getMonth() === 3 && year >= 1901 && year <= 2099) {
+                    // 清明是节气。用 20、21 世纪的节气日期公式计算。
+                    const y = year % 100;
+                    const qingmingDay = Math.floor(y * 0.2422 + (year < 2000 ? 5.59 : 4.81)) - Math.floor(y / 4);
+                    if (date.getDate() === qingmingDay) labels.push('清明节');
+                }
+                return { lunarDate, holiday: labels.filter(Boolean).join(' · ') };
+            }
+
             // 渲染日历
             function renderCalendar() {
                 // 更新日历标题
@@ -3122,18 +3133,13 @@
                 const day = date.getDate();
                 const dateStr = date.toDateString();
                 const month = date.getMonth() + 1;
-                const dayOfMonth = date.getDate();
+
                 
                 // 检查这一天是否有计划（考虑跨日期计划）
                 const dayPlans = getPlansForDate(date);
                 
-                // 获取节日（修正版）
-                const holidayKey = `${month}-${dayOfMonth}`;
-                const holiday = holidays[holidayKey] || '';
-                
-                // 获取农历（修正版）
-                const lunarDate = getLunarDate(date);
-                
+                const { lunarDate, holiday } = getCalendarLabels(date);
+
                 // 确定日期格子的样式类
                 const dayElement = document.createElement('div');
                 dayElement.className = 'calendar-day';
@@ -3177,7 +3183,7 @@
                     dayElement.classList.add('has-plans');
                     
                     // 检查计划状态
-                    const hasExpired = dayPlans.some(plan => !plan.completed && plan.endTime < new Date());
+                    const hasExpired = dayPlans.some(plan => !plan.completed && (plan.endTime ?? plan.startTime) < new Date());
                     const allCompleted = dayPlans.length > 0 && dayPlans.every(plan => plan.completed);
                     
                     // 检查计划类型
@@ -3336,7 +3342,7 @@
                     // 计划开始时间在指定日期内，或者计划结束时间在指定日期内
                     // 或者指定日期在计划的开始和结束时间之间
                     const planStart = plan.startTime;
-                    const planEnd = plan.endTime;
+                    const planEnd = plan.endTime ?? plan.startTime;
                     
                     // 检查指定日期是否在计划的日期范围内
                     return (planStart >= dateStart && planStart <= dateEnd) || // 计划开始于该日
@@ -3378,7 +3384,7 @@
                 
                 const filteredPlans = plans.filter(plan => {
                     const planStart = plan.startTime;
-                    const planEnd = plan.endTime;
+                    const planEnd = plan.endTime ?? plan.startTime;
                     
                     // 检查计划是否在指定日期范围内
                     return (planStart >= dateStart && planStart <= dateEnd) || // 计划开始于该日
@@ -3449,7 +3455,7 @@
                     // 状态筛选
                     if (status !== 'all') {
                         const now = new Date();
-                        const isExpired = !plan.completed && plan.endTime < now;
+                        const isExpired = !plan.completed && (plan.endTime ?? plan.startTime) < now;
                         const isPending = !plan.completed && !isExpired;
                         
                         if (status === 'completed' && !plan.completed) return false;
@@ -3463,7 +3469,7 @@
                     // 日期筛选
                     if (date) {
                         const planStart = plan.startTime;
-                        const planEnd = plan.endTime;
+                        const planEnd = plan.endTime ?? plan.startTime;
                         const filterDateStart = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0, 0);
                         const filterDateEnd = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59, 999);
                         
@@ -3624,14 +3630,10 @@
                         existingPlan.startTime.getHours() === newPlan.startTime.getHours() &&
                         existingPlan.startTime.getMinutes() === newPlan.startTime.getMinutes();
                     
-                    // 比较结束时间（精确到分钟）
-                    const endTimeMatch = 
-                        existingPlan.endTime.getFullYear() === newPlan.endTime.getFullYear() &&
-                        existingPlan.endTime.getMonth() === newPlan.endTime.getMonth() &&
-                        existingPlan.endTime.getDate() === newPlan.endTime.getDate() &&
-                        existingPlan.endTime.getHours() === newPlan.endTime.getHours() &&
-                        existingPlan.endTime.getMinutes() === newPlan.endTime.getMinutes();
-                    
+                    const endTimeMatch = existingPlan.endTime && newPlan.endTime
+                        ? Math.floor(existingPlan.endTime.getTime() / 60000) === Math.floor(newPlan.endTime.getTime() / 60000)
+                        : existingPlan.endTime === newPlan.endTime;
+
                     // 比较内容（去除首尾空格）
                     const contentMatch = existingPlan.content.trim() === newPlan.content.trim();
                     
@@ -4001,9 +4003,8 @@
                         }
                         startTime.setHours(adjustedHour, minuteNum, 0, 0);
                         
-                        // 默认持续到当天23:59:59
-                        endTime = new Date(endDate);
-                        endTime.setHours(23, 59, 59, 999);
+                        // 单个时间点只记录开始时间。
+                        endTime = null;
                         
                         // 从行中移除时间
                         line = line.replace(singleTimeMatch[0], '').trim();
@@ -4134,7 +4135,7 @@
             
             // 确定计划类型
             function getPlanType(startTime, endTime) {
-                const duration = endTime - startTime;
+                const duration = (endTime ?? startTime) - startTime;
                 const days = duration / (1000 * 60 * 60 * 24);
                 
                 if (days > 15) {
@@ -4204,7 +4205,7 @@
                     plansToRender.forEach(plan => {
                         if (plan.completed) {
                             completedPlans.push(plan);
-                        } else if (plan.endTime < now) {
+                        } else if ((plan.endTime ?? plan.startTime) < now) {
                             expiredPlans.push(plan);
                         } else {
                             pendingPlans.push(plan);
@@ -4389,18 +4390,18 @@
             // 渲染单个计划项
             function renderPlanItem(plan) {
                 const startTimeStr = formatTime(plan.startTime);
-                const endTimeStr = formatTime(plan.endTime);
+                const endTimeStr = plan.endTime ? formatTime(plan.endTime) : '';
                 const startDateStr = formatDate(plan.startTime);
-                const endDateStr = formatDate(plan.endTime);
+                const endDateStr = plan.endTime ? formatDate(plan.endTime) : startDateStr;
                 
                 // 检查是否过期（结束时间已过且未完成）
                 const now = new Date();
-                const isExpired = !plan.completed && plan.endTime < now;
+                const isExpired = !plan.completed && (plan.endTime ?? plan.startTime) < now;
                 
                 // 检查是否是即将开始的任务（15分钟内）
                 const timeUntilStart = plan.startTime - now;
                 const minutesUntilStart = timeUntilStart / (1000 * 60);
-                const isUrgent = !plan.completed && !isExpired && minutesUntilStart > 0 && minutesUntilStart <= 15;
+                const isUrgent = !plan.completed && !isExpired && minutesUntilStart >= 0 && minutesUntilStart <= 15;
                 
                 // 检查是否被选中（批量模式）
                 const isSelected = selectedPlans.has(plan.id);
@@ -4409,32 +4410,15 @@
                 const planTypeTag = getPlanTypeTag(plan.planType);
                 
                 // 检查是否同一天
-                const isSameDay = plan.startTime.toDateString() === plan.endTime.toDateString();
+                const isSameDay = !plan.endTime || plan.startTime.toDateString() === plan.endTime.toDateString();
                 
                 // 检查是否有具体时间
                 const hasSpecificTime = plan.hasSpecificTime !== false;
                 
                 // 构建时间显示
-                let timeDisplay = '';
-                let dateDisplay = '';
-                
-                if (hasSpecificTime) {
-                    if (isSameDay) {
-                        timeDisplay = `${startTimeStr} - ${endTimeStr}`;
-                        dateDisplay = startDateStr;
-                    } else {
-                        timeDisplay = `${startTimeStr} - ${endTimeStr}`;
-                        dateDisplay = `${startDateStr} - ${endDateStr}`;
-                    }
-                } else {
-                    // 没有具体时间，只显示日期范围
-                    if (isSameDay) {
-                        dateDisplay = startDateStr;
-                    } else {
-                        dateDisplay = `${startDateStr} - ${endDateStr}`;
-                    }
-                }
-                
+                const timeDisplay = plan.endTime ? `${startTimeStr} - ${endTimeStr}` : startTimeStr;
+                const dateDisplay = isSameDay ? startDateStr : `${startDateStr} - ${endDateStr}`;
+
                 // 构建未完成原因选择器HTML
                 let reasonSelectorHTML = '';
                 if (!plan.completed) {
@@ -4611,10 +4595,18 @@
             // 渲染日期范围输入控件
             function renderDateRangeInputs(plan) {
                 const startTimeStr = formatTime(plan.startTime);
-                const endTimeStr = formatTime(plan.endTime);
                 const startDateStr = formatDateForInput(plan.startTime);
+                if (!plan.endTime) {
+                    return `
+                        <div class="date-range-inputs">
+                            <input type="date" class="date-input start-date" aria-label="计划日期" value="${startDateStr}" data-id="${plan.id}">
+                            <input type="time" class="time-input start-time" aria-label="计划时间" value="${startTimeStr}" data-id="${plan.id}">
+                        </div>
+                    `;
+                }
                 const endDateStr = formatDateForInput(plan.endTime);
-                
+                const endTimeStr = formatTime(plan.endTime);
+
                 // 检查是否同一天
                 const isSameDay = plan.startTime.toDateString() === plan.endTime.toDateString();
                 
@@ -4836,9 +4828,9 @@
                     });
                     
                     sortedPlans.forEach(plan => {
-                        const status = plan.completed ? "已完成" : (plan.endTime < new Date() ? "已过期" : "未完成");
+                        const status = plan.completed ? "已完成" : ((plan.endTime ?? plan.startTime) < new Date() ? "已过期" : "未完成");
                         const startTimeStr = formatDateTime(plan.startTime);
-                        const endTimeStr = formatDateTime(plan.endTime);
+                        const endTimeStr = plan.endTime ? formatDateTime(plan.endTime) : '';
                         const reason = incompleteReasons.find(r => r.id === plan.incompleteReason);
                         const reasonName = reason ? reason.name : '';
                         
@@ -5245,8 +5237,8 @@
             function updateStats() {
                 const total = plans.length;
                 const completed = plans.filter(plan => plan.completed).length;
-                const pending = plans.filter(plan => !plan.completed && plan.endTime >= new Date()).length;
-                const expired = plans.filter(plan => !plan.completed && plan.endTime < new Date()).length;
+                const pending = plans.filter(plan => !plan.completed && (plan.endTime ?? plan.startTime) >= new Date()).length;
+                const expired = plans.filter(plan => !plan.completed && (plan.endTime ?? plan.startTime) < new Date()).length;
                 
                 totalTasksEl.textContent = total;
                 completedTasksEl.textContent = completed;
@@ -5264,7 +5256,7 @@
                             if (permission === 'granted') {
                                 console.log('通知权限已授予');
                             }
-                        });
+                        }).catch(() => {});
                     }
                 }
             }
@@ -5277,38 +5269,70 @@
                 }
             }
             
+            async function unlockNotificationAudio() {
+                if (!notificationEnabled) return;
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContext) return;
+                try {
+                    notificationAudio ??= new AudioContext();
+                    if (notificationAudio.state !== 'running') {
+                        await notificationAudio.resume();
+                    }
+                } catch (error) {
+                    console.warn('无法启用提醒声音', error);
+                }
+            }
+
+            async function playNotificationSound() {
+                const audio = notificationAudio;
+                if (!audio) return;
+                try {
+                    if (audio.state !== 'running') await audio.resume();
+                    if (!notificationEnabled) return;
+                    const start = audio.currentTime;
+                    [660, 880].forEach((frequency, index) => {
+                        const tone = audio.createOscillator();
+                        const volume = audio.createGain();
+                        const onset = start + index * 0.24;
+                        tone.type = 'sine';
+                        tone.frequency.value = frequency;
+                        volume.gain.setValueAtTime(0, onset);
+                        volume.gain.linearRampToValueAtTime(0.24, onset + 0.03);
+                        volume.gain.linearRampToValueAtTime(0, onset + 0.20);
+                        tone.connect(volume).connect(audio.destination);
+                        tone.start(onset);
+                        tone.stop(onset + 0.21);
+                    });
+                } catch (error) {
+                    console.warn('无法播放提醒声音', error);
+                }
+            }
+
             // 发送通知
             function sendNotification(title, body, tag = 'work-plan-notification') {
                 if (!notificationEnabled) return;
-                
-                // 发送浏览器通知
-                if ('Notification' in window && Notification.permission === 'granted') {
-                    const notification = new Notification(title, {
-                        body: body,
-                        tag: tag,
-                        icon: 'https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/svgs/solid/calendar-alt.svg'
-                    });
-                    
-                    // 通知点击事件
-                    notification.onclick = function() {
-                        window.focus();
-                        this.close();
-                    };
-                    
-                    // 自动关闭通知
-                    setTimeout(() => notification.close(), 5000);
-                }
-                
-                // 发送页面内通知
+
                 showInPageNotification(title, body);
-                
-                // 震动提醒
-                if (vibrationEnabled && 'vibrate' in navigator) {
-                    // 震动模式：短震动-暂停-长震动
-                    navigator.vibrate([100, 50, 200]);
+                if (vibrationEnabled && typeof navigator.vibrate === 'function') {
+                    navigator.vibrate([180, 90, 250]);
+                }
+                playNotificationSound();
+
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    try {
+                        const notification = new Notification(title, { body, tag });
+                        notification.onclick = function() {
+                            window.focus();
+                            this.close();
+                        };
+                        setTimeout(() => notification.close(), 5000);
+                    } catch (error) {
+                        // 某些移动浏览器只允许由 Service Worker 创建系统通知。
+                        console.warn('系统通知不可用', error);
+                    }
                 }
             }
-            
+
             // 显示页面内通知
             function showInPageNotification(title, body) {
                 // 创建通知元素
@@ -5351,6 +5375,10 @@
             
             // 测试通知
             function testNotification() {
+                if (!notificationEnabled) {
+                    alert('请先启用通知提醒');
+                    return;
+                }
                 sendNotification('测试通知', '这是一个测试通知，确认您的通知功能正常工作。');
                 
                 Toastify({
@@ -5376,11 +5404,11 @@
                     const minutesUntilStart = timeUntilStart / (1000 * 60);
                     
                     // 检查计划是否即将结束（15分钟内）
-                    const timeUntilEnd = plan.endTime - now;
+                    const timeUntilEnd = plan.endTime ? plan.endTime - now : Infinity;
                     const minutesUntilEnd = timeUntilEnd / (1000 * 60);
                     
                     // 发送开始提醒
-                    if (!plan.notified && minutesUntilStart > 0 && minutesUntilStart <= 15) {
+                    if (!plan.notified && minutesUntilStart >= 0 && minutesUntilStart <= 15) {
                         sendNotification(
                             '计划即将开始',
                             `${formatTime(plan.startTime)} ${plan.content} 即将开始`,
@@ -5440,7 +5468,7 @@
                 const dataToSave = plans.map(plan => ({
                     ...plan,
                     startTime: plan.startTime.getTime(),
-                    endTime: plan.endTime.getTime(),
+                    endTime: plan.endTime?.getTime() ?? null,
                     files: plan.files || []
                 }));
                 
@@ -5462,7 +5490,7 @@
                     plans = parsedPlans.map(plan => ({
                         ...plan,
                         startTime: new Date(plan.startTime),
-                        endTime: new Date(plan.endTime),
+                        endTime: plan.endTime == null ? null : new Date(plan.endTime),
                         files: plan.files || []
                     }));
                     
