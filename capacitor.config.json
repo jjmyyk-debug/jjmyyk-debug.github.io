@@ -1,0 +1,7 @@
+{
+  "appId": "io.github.jjmyykdebug.workplan",
+  "appName": "工作计划表",
+  "webDir": "dist",
+  "ios": { "contentInset": "never" },
+  "packageManager": "SPM"
+}

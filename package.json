@@ -1,0 +1,26 @@
+{
+  "name": "work-plan-ios",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "sync:ios": "npm run build && cap sync ios",
+    "open:ios": "cap open ios"
+  },
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "@capacitor/core": "8.3.0",
+    "@capacitor/ios": "8.3.0",
+    "@capacitor/filesystem": "8.1.6",
+    "@capacitor/share": "8.0.3",
+    "@capacitor-community/speech-recognition": "8.0.0",
+    "@fortawesome/fontawesome-free": "6.4.0",
+    "chart.js": "4.5.1",
+    "xlsx": "0.18.5"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.3.0",
+    "esbuild": "0.28.1"
+  }
+}
