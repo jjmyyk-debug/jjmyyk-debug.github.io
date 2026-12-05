@@ -565,57 +565,14 @@
             color: #00b894;
         }
         
-        .collapsed-section {
-            margin-bottom: 20px;
-        }
         
-        .collapsed-header {
-            background-color: #f8f9fa;
-            border-radius: 8px;
-            padding: 12px 16px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            cursor: pointer;
-            border: 1px solid #e9ecef;
-            margin-bottom: 10px;
-        }
         
-        .collapsed-header:hover {
-            background-color: #e9ecef;
-        }
         
-        .collapsed-title {
-            font-weight: 600;
-            color: #495057;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
         
-        .collapsed-count {
-            background-color: var(--secondary-color);
-            color: white;
-            padding: 2px 8px;
-            border-radius: 10px;
-            font-size: 0.85rem;
-        }
         
-        .collapsed-content {
-            display: none;
-        }
         
-        .collapsed-content.expanded {
-            display: block;
-        }
         
-        .collapsed-icon {
-            transition: transform 0.3s ease;
-        }
         
-        .collapsed-icon.rotated {
-            transform: rotate(90deg);
-        }
         
         .plan-item.collapsed {
             padding: 10px 16px;
@@ -688,111 +645,20 @@
             color: var(--primary-color);
         }
         
-        .notification-settings {
-            margin-top: 20px;
-            padding: 15px;
-            background-color: #f8f9fa;
-            border-radius: 8px;
-            border: 1px solid #e9ecef;
-        }
         
-        .notification-settings h3 {
-            font-size: 1.1rem;
-            margin-bottom: 12px;
-            color: #495057;
-        }
         
-        .notification-controls {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
         
-        .notification-toggle {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
         
-        .notification-toggle label {
-            font-size: 0.95rem;
-            color: #495057;
-        }
         
-        .notification-test {
-            padding: 8px 16px;
-            background: var(--primary-color);
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-size: 0.9rem;
-            cursor: pointer;
-        }
         
         /* iOS风格开关 */
-        .ios-switch {
-            position: relative;
-            display: inline-block;
-            width: 50px;
-            height: 28px;
-        }
         
-        .ios-switch input {
-            opacity: 0;
-            width: 0;
-            height: 0;
-        }
         
-        .ios-slider {
-            position: absolute;
-            cursor: pointer;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-color: #ccc;
-            transition: .4s;
-            border-radius: 34px;
-        }
         
-        .ios-slider:before {
-            position: absolute;
-            content: "";
-            height: 20px;
-            width: 20px;
-            left: 4px;
-            bottom: 4px;
-            background-color: white;
-            transition: .4s;
-            border-radius: 50%;
-        }
         
-        input:checked + .ios-slider {
-            background-color: var(--success-color);
-        }
         
-        input:checked + .ios-slider:before {
-            transform: translateX(22px);
-        }
         
         /* 弹窗通知样式 */
-        .notification-popup {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            background: white;
-            border-radius: 10px;
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
-            padding: 20px;
-            width: 320px;
-            max-width: 90%;
-            z-index: 9999;
-            animation: slideIn 0.5s ease-out;
-            border-left: 5px solid var(--primary-color);
-            display: none;
-        }
         
         @keyframes slideIn {
             from {
@@ -805,47 +671,12 @@
             }
         }
         
-        .notification-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 12px;
-        }
         
-        .notification-title {
-            font-weight: 700;
-            color: var(--primary-color);
-            font-size: 1.1rem;
-        }
         
-        .notification-close {
-            background: none;
-            border: none;
-            color: #6c757d;
-            font-size: 1.2rem;
-            cursor: pointer;
-        }
         
-        .notification-body {
-            margin-bottom: 15px;
-        }
         
-        .notification-time {
-            color: var(--success-color);
-            font-weight: 600;
-            margin-bottom: 8px;
-        }
         
-        .notification-content {
-            color: #495057;
-            line-height: 1.5;
-        }
         
-        .notification-actions {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-        }
         
         /* 统计模态框样式 */
         .modal-overlay {
@@ -1477,48 +1308,11 @@
         }
         
         /* 通知设置样式 */
-        .notification-settings {
-            margin-top: 20px;
-            padding: 15px;
-            background-color: #f8f9fa;
-            border-radius: 8px;
-            border: 1px solid #e9ecef;
-        }
         
-        .notification-settings h3 {
-            font-size: 1.1rem;
-            margin-bottom: 12px;
-            color: #495057;
-        }
         
-        .notification-controls {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
         
-        .notification-toggle {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
         
-        .notification-toggle label {
-            font-size: 0.95rem;
-            color: #495057;
-        }
         
-        .notification-test {
-            padding: 8px 16px;
-            background: var(--primary-color);
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-size: 0.9rem;
-            cursor: pointer;
-        }
         
         /* 日历日期信息样式 */
         .calendar-day-number {
@@ -1922,7 +1716,7 @@
         html { scroll-padding-block: 12px calc(76px + env(safe-area-inset-bottom)); }
         body { background: #f3f5fb; color: var(--app-ink); line-height: 1.45; }
         .container {
-            max-width: 1120px;
+            max-width: 680px;
             padding: max(10px, env(safe-area-inset-top))
                 max(10px, env(safe-area-inset-right))
                 calc(78px + env(safe-area-inset-bottom))
@@ -1961,19 +1755,17 @@
         }
         .workspace-grid { display: grid; gap: 10px; min-width: 0; }
         .workspace-grid > * { min-width: 0; }
-        .schedule-tools { display: contents; }
         .schedule-pane { order: 0; }
         .plans-card { order: 1; }
         .import-card { order: 2; }
-        .notification-settings { order: 3; }
-        .card, .calendar-container, .notification-settings, .almanac-container {
+        .card, .calendar-container, .almanac-container {
             margin: 0;
             padding: 12px;
             border: 1px solid var(--app-line);
             border-radius: var(--border-radius);
         }
-        .card, .calendar-container, .almanac-container, .notification-settings { background: #fff; }
-        .card-title, .notification-settings h2 {
+        .card, .calendar-container, .almanac-container { background: #fff; }
+        .card-title {
             color: var(--app-ink);
             font-size: 1.0625rem;
             line-height: 1.35;
@@ -1983,7 +1775,6 @@
             flex-wrap: wrap;
             gap: 6px;
         }
-        .notification-settings h2 i { color: var(--primary-color); }
         .schedule-pane { display: grid; gap: 8px; align-content: start; }
         .calendar-header { margin-bottom: 2px; }
         .calendar-title { font-size: 1.1rem; }
@@ -2054,7 +1845,7 @@
         }
         .filter-group { min-width: 0; }
         .filter-select { box-sizing: border-box; min-width: 0; max-width: 100%; min-height: 44px; font-size: 16px; padding: 6px; }
-        .filter-group:has(input), .filter-actions { grid-column: 1 / -1; }
+        .filter-date-group, .filter-actions { grid-column: 1 / -1; }
         .filter-actions { justify-content: flex-end; }
         .filter-label { margin-bottom: 2px; }
         .batch-controls { flex-wrap: wrap; gap: 4px; padding: 7px; margin-bottom: 8px; }
@@ -2102,7 +1893,7 @@
             gap: 4px;
             margin: 0;
         }
-        .date-range-inputs:has(.date-range-row) { grid-template-columns: minmax(0, 1fr); }
+        .date-range-inputs.multi-day { grid-template-columns: minmax(0, 1fr); }
         .date-range-row .date-range-label { grid-column: 1 / -1; min-width: 0; }
         .same-day .date-input { grid-column: 1 / -1; }
         .same-day > span { display: none; }
@@ -2123,12 +1914,9 @@
         #clearBtn { white-space: nowrap; }
         .field-note { margin: 5px 0; color: var(--app-muted); font-size: .875rem; }
         .field-note:empty { display: none; }
-        .import-help, .reminder-help { font-size: .875rem; color: var(--app-muted); margin-top: 6px; }
-        .import-help summary, .reminder-help summary { padding-block: 7px; cursor: pointer; }
-        .import-help p, .reminder-help p { padding: 2px 0 5px; }
-        .notification-controls { justify-content: flex-start; gap: 7px; }
-        .notification-toggle { min-height: 40px; flex: 1 1 120px; }
-        .notification-test { min-height: 44px; flex: 1 1 auto; padding: 7px; }
+        .import-help { font-size: .875rem; color: var(--app-muted); margin-top: 6px; }
+        .import-help summary { padding-block: 7px; cursor: pointer; }
+        .import-help p { padding: 2px 0 5px; }
 
         .bottom-nav {
             display: grid;
@@ -2193,12 +1981,6 @@
         }
         @media (min-width: 780px) {
             .container { padding-inline: 16px; }
-            .workspace-grid {
-                grid-template-columns: minmax(300px, .85fr) minmax(0, 1.15fr);
-                align-items: start;
-                column-gap: 14px;
-            }
-            .schedule-tools { display: grid; gap: 10px; }
             .calendar-add-btn { width: 18px; height: 18px; font-size: .75rem; }
             .calendar-day-number { align-self: flex-start; margin-left: 4px; }
             .calendar-day { min-height: 48px; }
@@ -2206,142 +1988,119 @@
             .same-day .date-input { grid-column: auto; }
             .same-day > span { display: inline; }
         }
+
+        .app-screen[hidden] { display: none; }
+        .app-header { min-height: 48px; padding-inline: 4px; }
+        .plans-header .plan-toolbar { flex-wrap: wrap; }
+        .plans-header .plan-toolbar .btn { flex: 0 0 auto; }
+        .plan-group { margin-bottom: 8px; }
+        .plan-group > summary {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px;
+            min-height: 46px;
+            border: 1px solid var(--app-line);
+            border-radius: 10px;
+            background: var(--app-tint);
+            color: var(--app-ink);
+            font-weight: 650;
+            cursor: pointer;
+            list-style: none;
+        }
+        .plan-group > summary::-webkit-details-marker { display: none; }
+        .plan-group > summary::after { content: '›'; font-size: 1.4rem; line-height: 1; }
+        .plan-group[open] > summary::after { transform: rotate(90deg); }
+        .plan-group > summary i { color: var(--primary-color); }
+        .group-count { margin-left: auto; color: var(--app-muted); }
+        .group-items { padding-top: 7px; }
+        .bottom-nav a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            min-height: 49px;
+            padding: 3px;
+            border-radius: 9px;
+            text-decoration: none;
+            color: var(--app-muted);
+            font-size: .875rem;
+            font-weight: 600;
+        }
+        .bottom-nav a[aria-current="page"] { color: var(--primary-color); background: var(--app-tint); }
+        .calendar-plans-link { min-height: 44px; padding: 9px; text-decoration: none; }
+        .tool-list { display: grid; }
+        .tool-list button {
+            min-height: 49px;
+            padding: 10px 4px;
+            border: 0;
+            border-bottom: 1px solid var(--app-line);
+            background: transparent;
+            text-align: left;
+            color: var(--app-ink);
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        .tool-list i { width: 1.5em; color: var(--primary-color); }
+        .tool-list + .field-note { padding-top: 8px; }
     </style>
 </head>
 <body>
     <div class="container">
         <header class="app-header">
             <h1><i class="fas fa-calendar-alt" aria-hidden="true"></i> 工作计划表</h1>
-            <nav aria-label="快捷入口">
-                <a href="#importSection">文本导入</a>
-                <a href="#reminderSettings" aria-label="提醒设置"><i class="fas fa-bell" aria-hidden="true"></i></a>
-            </nav>
+
         </header>
 
         <main class="workspace-grid">
-            <div class="schedule-tools">
-                <div class="schedule-pane">
-                    <div class="calendar-container" id="calendarSection">
-                        <div class="calendar-header">
-                            <button class="calendar-nav-btn" id="prevMonthBtn" aria-label="上个月">
-                                <span aria-hidden="true">‹</span>
-                            </button>
-                            <div class="calendar-title" id="calendarTitle">2024年1月</div>
-                            <button class="calendar-nav-btn" id="nextMonthBtn" aria-label="下个月">
-                                <span aria-hidden="true">›</span>
-                            </button>
-                        </div>
-
-                        <div class="calendar-weekdays">
-                            <div class="calendar-weekday">日</div>
-                            <div class="calendar-weekday">一</div>
-                            <div class="calendar-weekday">二</div>
-                            <div class="calendar-weekday">三</div>
-                            <div class="calendar-weekday">四</div>
-                            <div class="calendar-weekday">五</div>
-                            <div class="calendar-weekday">六</div>
-                        </div>
-
-                        <div class="calendar-days" id="calendarDays">
-                            <!-- 日历天数将通过JavaScript动态生成 -->
-                        </div>
+            <section class="schedule-pane app-screen" id="calendarView" hidden>
+                <div class="calendar-container" id="calendarSection">
+                    <div class="calendar-header">
+                        <button class="calendar-nav-btn" id="prevMonthBtn" aria-label="上个月">
+                            <span aria-hidden="true">‹</span>
+                        </button>
+                        <div class="calendar-title" id="calendarTitle">2024年1月</div>
+                        <button class="calendar-nav-btn" id="nextMonthBtn" aria-label="下个月">
+                            <span aria-hidden="true">›</span>
+                        </button>
                     </div>
 
-                    <!-- 黄历显示区域 -->
-                    <details class="almanac-container" id="almanacContainer">
-                        <summary class="almanac-header">
-                            <div class="almanac-title">
-                                <i class="fas fa-calendar-day"></i>
-                                <span id="almanacDate">今日黄历</span>
-                            </div>
-                            <span class="almanac-caption"><span id="almanacWeekday"></span> <i class="fas fa-chevron-down" aria-hidden="true"></i></span>
-                        </summary>
-                        <div class="almanac-content" id="almanacContent">
-                            <!-- 黄历内容将通过JavaScript动态生成 -->
-                        </div>
-                    </details>
+                    <div class="calendar-weekdays">
+                        <div class="calendar-weekday">日</div>
+                        <div class="calendar-weekday">一</div>
+                        <div class="calendar-weekday">二</div>
+                        <div class="calendar-weekday">三</div>
+                        <div class="calendar-weekday">四</div>
+                        <div class="calendar-weekday">五</div>
+                        <div class="calendar-weekday">六</div>
+                    </div>
 
+                    <div class="calendar-days" id="calendarDays">
+                        <!-- 日历天数将通过JavaScript动态生成 -->
+                    </div>
                 </div>
-                <section class="card import-card" id="importSection" aria-labelledby="importHeading">
-                    <h2 class="card-title" id="importHeading"><i class="fas fa-file-import"></i> 文本导入</h2>
-                    <textarea id="textInput" aria-label="计划文本" placeholder="每行一项，例如：明天 9:00 项目会议">9:00-10:00 团队晨会，讨论项目进度
-10:30-11:30 完成项目报告初稿
-14:00-15:30 客户会议，演示产品功能
-16:00 提交周报
-明天9:00 项目启动会
-明天09:00-10:30 团队会议
-2026年1月30日9:00-10:30 年度规划会议
-2026年1月30日-2026年2月30日 项目第一阶段
-1月30日-2月20日 春节前后工作计划
-1月30日9:00 月度总结会，讨论知识点
-1月30日9：00-10:00 项目评审
-30日9:00 部门例会，学习新知识点
-30日9：00-10：00 培训会议
-下周一 下午2点 部门培训
-下月1日 项目评审
-周末 家庭出游
-下周末 团队建设
-这星期 完成报告
-下星期 客户拜访
-1号 提交报告
-2日 部门会议
-30日-31日 月底结算</textarea>
 
-                    <div class="button-group import-actions">
-                        <button id="voiceInputBtn" class="btn btn-secondary" type="button" aria-pressed="false">
-                            <i class="fas fa-microphone"></i> 语音转文字
-                        </button>
-
-                        <button id="generateBtn" class="btn">
-                            <i class="fas fa-magic"></i> 生成计划表
-                        </button>
-                        <button id="clearBtn" class="btn btn-secondary">
-                            <i class="fas fa-eraser"></i> 清空
-                        </button>
-                    </div>
-                    <p id="voiceStatus" class="field-note" role="status"></p>
-                    <details class="import-help">
-                        <summary>支持的时间格式</summary>
-                        <p>每行输入一项。支持单个时间（明天 9:00）、时间段（9:00-10:30）、日期范围和口语日期（下周一、周末）。相同内容和时间的计划会去重。</p>
-                    </details>
-                </section>
-
-                <!-- 通知设置 -->
-                <section class="notification-settings" id="reminderSettings" aria-labelledby="reminderHeading">
-                    <h2 id="reminderHeading"><i class="fas fa-bell" aria-hidden="true"></i> 提醒设置</h2>
-                    <div class="notification-controls">
-                        <div class="notification-toggle">
-                            <label class="ios-switch">
-                                <input type="checkbox" id="notificationToggle" checked>
-                                <span class="ios-slider"></span>
-                            </label>
-                            <label for="notificationToggle">启用通知提醒</label>
+                <!-- 黄历显示区域 -->
+                <details class="almanac-container" id="almanacContainer">
+                    <summary class="almanac-header">
+                        <div class="almanac-title">
+                            <i class="fas fa-calendar-day"></i>
+                            <span id="almanacDate">今日黄历</span>
                         </div>
-                        <div class="notification-toggle">
-                            <label class="ios-switch">
-                                <input type="checkbox" id="vibrationToggle" checked>
-                                <span class="ios-slider"></span>
-                            </label>
-                            <label for="vibrationToggle">震动提醒</label>
-                        </div>
-                        <button id="testNotificationBtn" class="notification-test">
-                            <i class="fas fa-bell"></i> 测试通知
-                        </button>
-                        <button id="exportCalendarBtn" class="notification-test" type="button">
-                            <i class="fas fa-calendar-alt"></i> 导出系统日历提醒
-                        </button>
+                        <span class="almanac-caption"><span id="almanacWeekday"></span> <i class="fas fa-chevron-down" aria-hidden="true"></i></span>
+                    </summary>
+                    <div class="almanac-content" id="almanacContent">
+                        <!-- 黄历内容将通过JavaScript动态生成 -->
                     </div>
-                    <p id="vibrationStatus" class="field-note" role="status"></p>
-                    <details class="reminder-help">
-                        <summary>声音与后台提醒</summary>
-                        <p>点击「测试通知」启用声音。退出网页后，请将导出的 .ics 文件导入手机日历，并开启日历通知。修改计划后需要重新导入。</p>
-                    </details>
-                </section>
-            </div>
-            <section class="card plans-card" aria-labelledby="plansHeading">
+                </details>
+                <a href="#plansSection" class="btn calendar-plans-link">查看所选日期的计划</a>
+            </section>
+            <section class="card plans-card app-screen" id="plansSection" aria-labelledby="plansHeading">
                 <div class="plans-header">
                     <h2 class="card-title" id="plansHeading"><i class="fas fa-tasks" aria-hidden="true"></i> 计划</h2>
                     <div class="plan-toolbar">
+                        <button id="addRowBtn" class="btn" type="button"><i class="fas fa-plus" aria-hidden="true"></i> 添加</button>
                         <button id="toggleBatchModeBtn" class="btn btn-secondary">
                             <i class="fas fa-check-square"></i> 批量模式
                         </button>
@@ -2396,11 +2155,11 @@
                             </select>
                         </div>
 
-                        <div class="filter-group">
+                        <div class="filter-group filter-date-group">
                             <label for="filterStart" class="filter-label">开始日期与时间</label>
                             <input type="datetime-local" id="filterStart" class="filter-select">
                         </div>
-                        <div class="filter-group">
+                        <div class="filter-group filter-date-group">
                             <label for="filterEnd" class="filter-label">结束日期与时间</label>
                             <input type="datetime-local" id="filterEnd" class="filter-select">
                         </div>
@@ -2441,6 +2200,60 @@
                     </div>
                 </div>
 
+            </section>
+            <section class="card import-card app-screen" hidden id="importSection" aria-labelledby="importHeading">
+                <h2 class="card-title" id="importHeading"><i class="fas fa-file-import"></i> 文本导入</h2>
+                <textarea id="textInput" aria-label="计划文本" placeholder="每行一项，例如：明天 9:00 项目会议">9:00-10:00 团队晨会，讨论项目进度
+10:30-11:30 完成项目报告初稿
+14:00-15:30 客户会议，演示产品功能
+16:00 提交周报
+明天9:00 项目启动会
+明天09:00-10:30 团队会议
+2026年1月30日9:00-10:30 年度规划会议
+2026年1月30日-2026年2月30日 项目第一阶段
+1月30日-2月20日 春节前后工作计划
+1月30日9:00 月度总结会，讨论知识点
+1月30日9：00-10:00 项目评审
+30日9:00 部门例会，学习新知识点
+30日9：00-10：00 培训会议
+下周一 下午2点 部门培训
+下月1日 项目评审
+周末 家庭出游
+下周末 团队建设
+这星期 完成报告
+下星期 客户拜访
+1号 提交报告
+2日 部门会议
+30日-31日 月底结算</textarea>
+
+                <div class="button-group import-actions">
+                    <button id="voiceInputBtn" class="btn btn-secondary" type="button" aria-pressed="false">
+                        <i class="fas fa-microphone"></i> 语音转文字
+                    </button>
+
+                    <button id="generateBtn" class="btn">
+                        <i class="fas fa-magic"></i> 生成计划表
+                    </button>
+                    <button id="clearBtn" class="btn btn-secondary">
+                        <i class="fas fa-eraser"></i> 清空
+                    </button>
+                </div>
+                <p id="voiceStatus" class="field-note" role="status"></p>
+                <details class="import-help">
+                    <summary>支持的时间格式</summary>
+                    <p>每行输入一项。支持单个时间（明天 9:00）、时间段（9:00-10:30）、日期范围和口语日期（下周一、周末）。相同内容和时间的计划会去重。</p>
+                </details>
+            </section>
+
+            <section class="card tools-card app-screen" id="toolsSection" aria-labelledby="toolsHeading" hidden>
+                <h2 class="card-title" id="toolsHeading">工具</h2>
+                <div class="tool-list">
+                    <button id="sortBtn" type="button"><i class="fas fa-sort-amount-up" aria-hidden="true"></i> 按类型和时间排序</button>
+                    <button id="statsBtn" type="button"><i class="fas fa-chart-pie" aria-hidden="true"></i> 查看统计</button>
+                    <button id="exportBtn" type="button"><i class="fas fa-file-excel" aria-hidden="true"></i> 导出 Excel</button>
+                    <button id="exportCalendarBtn" type="button"><i class="fas fa-calendar-alt" aria-hidden="true"></i> 导出系统日历提醒</button>
+                </div>
+                <p class="field-note">将 .ics 文件导入系统日历并开启日历通知。计划修改后请重新导出。</p>
             </section>
         </main>
 
@@ -2563,20 +2376,11 @@
         </div>
     </div>
     
-    <!-- 底部导航栏 -->
-    <nav class="bottom-nav" aria-label="计划操作">
-        <button id="addRowBtn" class="btn btn-success">
-            <i class="fas fa-plus"></i> 添加
-        </button>
-        <button id="sortBtn" class="btn btn-secondary">
-            <i class="fas fa-sort-amount-up"></i> 排序
-        </button>
-        <button id="statsBtn" class="btn btn-info">
-            <i class="fas fa-chart-pie"></i> 统计
-        </button>
-        <button id="exportBtn" class="btn btn-export">
-            <i class="fas fa-file-excel"></i> 导出
-        </button>
+    <nav class="bottom-nav" aria-label="主导航">
+        <a href="#plansSection" aria-current="page"><i class="fas fa-list" aria-hidden="true"></i>计划</a>
+        <a href="#calendarView"><i class="fas fa-calendar-alt" aria-hidden="true"></i>日历</a>
+        <a href="#importSection"><i class="fas fa-file-import" aria-hidden="true"></i>导入</a>
+        <a href="#toolsSection"><i class="fas fa-ellipsis-h" aria-hidden="true"></i>工具</a>
     </nav>
 
     <p id="actionStatus" class="action-status" role="status"></p>
@@ -2625,9 +2429,6 @@
             const clearFilterBtn = document.getElementById('clearFilterBtn');
             
             // 通知相关DOM元素
-            const notificationToggle = document.getElementById('notificationToggle');
-            const vibrationToggle = document.getElementById('vibrationToggle');
-            const testNotificationBtn = document.getElementById('testNotificationBtn');
             
             // 文件预览相关DOM元素
             const filePreviewModal = document.getElementById('filePreviewModal');
@@ -2700,10 +2501,6 @@
             };
             
             // 通知相关变量
-            let notificationEnabled = true;
-            let vibrationEnabled = true;
-            let notificationInterval = null;
-            let notificationAudio = null;
             
             // 当前显示的计划（可能是筛选后的）
             let currentDisplayedPlans = [];
@@ -2749,6 +2546,8 @@
             // 初始化
             function init() {
                 bindEvents();
+                window.addEventListener('hashchange', showScreen);
+                showScreen();
                 setupFixedEventDelegation();
                 loadFromLocalStorage();
                 
@@ -2764,9 +2563,6 @@
                 // 显示今天的计划
                 filterPlansByDate(selectedDate);
                 
-                // 初始化通知检查
-                startNotificationChecker();
-                checkVibrationSupport();
             }
             
             // 使用新的修复的事件委托方法
@@ -3148,9 +2944,6 @@
                     // 更新计划类型
                     plan.planType = getPlanType(plan.startTime, plan.endTime);
                     
-                    // 重置通知状态
-                    plan.notified = false;
-                    plan.endNotified = false;
                     saveToLocalStorage();
                     updateStats();
                     
@@ -3173,13 +2966,28 @@
                 }
             }
             
+            function showScreen() {
+                const tabs = Array.from(document.querySelectorAll('.bottom-nav a'));
+                const active = tabs.find(tab => tab.hash === location.hash) || tabs[0];
+                for (const tab of tabs) {
+                    const screen = document.getElementById(tab.hash.slice(1));
+                    screen.hidden = tab !== active;
+                    if (tab === active) tab.setAttribute('aria-current', 'page');
+                    else tab.removeAttribute('aria-current');
+                }
+                window.scrollTo(0, 0);
+            }
+
             // 绑定事件
             function bindEvents() {
                 generateBtn.addEventListener('click', generatePlanFromText);
                 clearBtn.addEventListener('click', () => textInput.value = '');
                 addRowBtn.addEventListener('click', addNewPlan);
                 exportBtn.addEventListener('click', exportToExcel);
-                sortBtn.addEventListener('click', sortAndRenderPlans);
+                sortBtn.addEventListener('click', () => {
+                    sortAndRenderPlans();
+                    location.hash = 'plansSection';
+                });
                 statsBtn.addEventListener('click', showStatsModal);
                 toggleBatchModeBtn.addEventListener('click', toggleBatchMode);
                 batchDeleteBtn.addEventListener('click', batchDeletePlans);
@@ -3226,21 +3034,6 @@
                 });
                 clearFilterBtn.addEventListener('click', clearFilter);
                 
-                // 通知事件
-                notificationToggle.addEventListener('change', function() {
-                    notificationEnabled = this.checked;
-                    saveSettings();
-                });
-                
-                vibrationToggle.addEventListener('change', function() {
-                    vibrationEnabled = this.checked;
-                    saveSettings();
-                    checkVibrationSupport();
-                });
-                
-                document.addEventListener('click', unlockNotificationAudio, true);
-                document.addEventListener('keydown', unlockNotificationAudio, true);
-                testNotificationBtn.addEventListener('click', testNotification);
                 document.getElementById('exportCalendarBtn').addEventListener('click', exportCalendarReminders);
                 setupVoiceInput();
                 
@@ -3626,7 +3419,6 @@
                     otherReason: '',
                     notes: quickAddNotes.value.trim(),
                     planType: planType,
-                    notified: false,
                     hasSpecificTime: !quickAddAllDay.checked,
                     files: []
                 };
@@ -4360,7 +4152,6 @@
                     otherReason: '',
                     notes: '',
                     planType: planType,
-                    notified: false,
                     hasSpecificTime: hasSpecificTime,
                     files: [] // 文件数组
                 };
@@ -4480,221 +4271,75 @@
                 showActionStatus("已按计划类型和时间顺序排序");
             }
             
-            // 渲染计划列表
+            const planGroupStates = new Map();
+
             function renderPlanList(plansToRender = plans, showAll = false) {
                 currentDisplayedPlans = plansToRender;
-                
-                if (plansToRender.length === 0) {
+                planList.querySelectorAll('.plan-group').forEach(group => {
+                    planGroupStates.set(group.dataset.group, group.open);
+                });
+                const openDetails = new Set(Array.from(planList.querySelectorAll('.plan-details[open]'),
+                    details => details.dataset.id));
+
+                if (!plansToRender.length) {
                     planList.innerHTML = `
                         <div class="empty-state">
-                            <i class="far fa-calendar-plus"></i>
+                            <i class="far fa-calendar-plus" aria-hidden="true"></i>
                             <h3>暂无工作计划</h3>
                             <p>可从日历添加，或通过<a href="#importSection">文本导入</a>生成计划</p>
                         </div>
                     `;
+                    updateBatchDeleteButton();
                     return;
                 }
-                
-                let planHTML = '';
-                
-                // 如果显示全部计划，并且不是按日期或筛选器筛选，则折叠已完成和已过期的计划
+
+                let contents;
                 if (showAll && !filteredByDate && !filteredByFilter) {
-                    // 按状态分组
-                    const pendingPlans = [];
-                    const completedPlans = [];
-                    const expiredPlans = [];
-                    
                     const now = new Date();
-                    plansToRender.forEach(plan => {
-                        if (plan.completed) {
-                            completedPlans.push(plan);
-                        } else if ((plan.endTime ?? plan.startTime) < now) {
-                            expiredPlans.push(plan);
-                        } else {
-                            pendingPlans.push(plan);
-                        }
-                    });
-                    
-                    // 待完成计划（不折叠）
-                    if (pendingPlans.length > 0) {
-                        planHTML += `<div class="collapsed-section">`;
-                        planHTML += `
-                            <div class="collapsed-header" style="cursor: default; background-color: #e8f4fd;">
-                                <div class="collapsed-title">
-                                    <i class="fas fa-clock" style="color: var(--primary-color);"></i>
-                                    <span>待完成计划</span>
-                                    <span class="collapsed-count">${pendingPlans.length}</span>
-                                </div>
-                            </div>
-                            <div class="collapsed-content expanded">
-                        `;
-                        
-                        // 按计划类型分组渲染待完成计划
-                        const pendingByType = {
-                            'short-term': [],
-                            'mid-term': [],
-                            'long-term': []
-                        };
-                        
-                        pendingPlans.forEach(plan => {
-                            if (pendingByType[plan.planType]) {
-                                pendingByType[plan.planType].push(plan);
-                            }
-                        });
-                        
-                        // 渲染待完成计划
-                        planTypes.forEach(type => {
-                            const typePlans = pendingByType[type.id];
-                            if (typePlans && typePlans.length > 0) {
-                                planHTML += `
-                                    <div class="plan-type-section">
-                                        <div class="plan-type-header ${type.id}">
-                                            <i class="${type.icon}"></i>
-                                            <span>${type.name} (${typePlans.length})</span>
-                                        </div>
-                                `;
-                                
-                                typePlans.forEach(plan => {
-                                    planHTML += renderPlanItem(plan);
-                                });
-                                
-                                planHTML += `</div>`;
-                            }
-                        });
-                        
-                        planHTML += `</div></div>`;
+                    const pending = [];
+                    const completed = [];
+                    const expired = [];
+                    for (const plan of plansToRender) {
+                        if (plan.completed) completed.push(plan);
+                        else if ((plan.endTime ?? plan.startTime) < now) expired.push(plan);
+                        else pending.push(plan);
                     }
-                    
-                    // 已完成计划（折叠）
-                    if (completedPlans.length > 0) {
-                        planHTML += `<div class="collapsed-section">`;
-                        planHTML += `
-                            <div class="collapsed-header" id="completedHeader">
-                                <div class="collapsed-title">
-                                    <i class="fas fa-check-circle" style="color: var(--success-color);"></i>
-                                    <span>已完成计划</span>
-                                    <span class="collapsed-count">${completedPlans.length}</span>
-                                </div>
-                                <i class="fas fa-chevron-right collapsed-icon"></i>
-                            </div>
-                            <div class="collapsed-content" id="completedContent">
-                        `;
-                        
-                        completedPlans.forEach(plan => {
-                            planHTML += renderPlanItem(plan);
-                        });
-                        
-                        planHTML += `</div></div>`;
-                    }
-                    
-                    // 已过期计划（折叠）
-                    if (expiredPlans.length > 0) {
-                        planHTML += `<div class="collapsed-section">`;
-                        planHTML += `
-                            <div class="collapsed-header" id="expiredHeader">
-                                <div class="collapsed-title">
-                                    <i class="fas fa-exclamation-triangle" style="color: var(--danger-color);"></i>
-                                    <span>已过期计划</span>
-                                    <span class="collapsed-count">${expiredPlans.length}</span>
-                                </div>
-                                <i class="fas fa-chevron-right collapsed-icon"></i>
-                            </div>
-                            <div class="collapsed-content" id="expiredContent">
-                        `;
-                        
-                        expiredPlans.forEach(plan => {
-                            planHTML += renderPlanItem(plan);
-                        });
-                        
-                        planHTML += `</div></div>`;
-                    }
+                    contents = renderPlanTypes(pending, 'pending')
+                        + renderPlanGroup('completed', '已完成计划', 'fas fa-check-circle', completed, false)
+                        + renderPlanGroup('expired', '已过期计划', 'fas fa-clock', expired, false);
                 } else {
-                    // 按日期或筛选器筛选，不折叠
-                    // 按计划类型分组
-                    const plansByType = {
-                        'short-term': [],
-                        'mid-term': [],
-                        'long-term': []
-                    };
-                    
-                    // 将计划按类型分组
-                    plansToRender.forEach(plan => {
-                        if (plansByType[plan.planType]) {
-                            plansByType[plan.planType].push(plan);
-                        }
-                    });
-                    
-                    // 按计划类型顺序渲染（短期->中期->长期）
-                    planTypes.forEach(type => {
-                        const typePlans = plansByType[type.id];
-                        
-                        if (typePlans && typePlans.length > 0) {
-                            // 计划类型标题
-                            planHTML += `
-                                <div class="plan-type-section">
-                                    <div class="plan-type-header ${type.id}">
-                                        <i class="${type.icon}"></i>
-                                        <span>${type.name} (${typePlans.length})</span>
-                                    </div>
-                            `;
-                            
-                            // 渲染该类型下的所有计划
-                            typePlans.forEach(plan => {
-                                planHTML += renderPlanItem(plan);
-                            });
-                            
-                            planHTML += `</div>`;
-                        }
-                    });
+                    contents = renderPlanTypes(plansToRender, 'filtered');
                 }
-                
-                const openDetails = new Set(Array.from(planList.querySelectorAll('.plan-details[open]'),
-                    details => details.dataset.id));
-                planList.innerHTML = planHTML;
+
+                planList.innerHTML = contents;
                 planList.querySelectorAll('.plan-details').forEach(details => {
                     details.open = openDetails.has(details.dataset.id);
                 });
-                
-                // 绑定折叠事件
-                if (showAll && !filteredByDate && !filteredByFilter) {
-                    bindCollapsedEvents();
-                }
-                
-                // 更新批量删除按钮状态
                 updateBatchDeleteButton();
             }
-            
-            // 绑定折叠事件
-            function bindCollapsedEvents() {
-                // 已完成计划折叠
-                const completedHeader = document.getElementById('completedHeader');
-                const completedContent = document.getElementById('completedContent');
-                const completedIcon = completedHeader ? completedHeader.querySelector('.collapsed-icon') : null;
-                
-                if (completedHeader && completedContent) {
-                    completedHeader.addEventListener('click', function() {
-                        completedContent.classList.toggle('expanded');
-                        if (completedIcon) {
-                            completedIcon.classList.toggle('rotated');
-                        }
-                    });
-                }
-                
-                // 已过期计划折叠
-                const expiredHeader = document.getElementById('expiredHeader');
-                const expiredContent = document.getElementById('expiredContent');
-                const expiredIcon = expiredHeader ? expiredHeader.querySelector('.collapsed-icon') : null;
-                
-                if (expiredHeader && expiredContent) {
-                    expiredHeader.addEventListener('click', function() {
-                        expiredContent.classList.toggle('expanded');
-                        if (expiredIcon) {
-                            expiredIcon.classList.toggle('rotated');
-                        }
-                    });
-                }
+
+            function renderPlanTypes(items, scope) {
+                return planTypes.map(type => renderPlanGroup(
+                    `${scope}-${type.id}`, type.name, type.icon,
+                    items.filter(plan => plan.planType === type.id), true
+                )).join('');
             }
-            
+
+            function renderPlanGroup(key, title, icon, items, initiallyOpen) {
+                if (!items.length) return '';
+                const open = planGroupStates.get(key) ?? initiallyOpen;
+                return `
+                    <details class="plan-group" data-group="${key}" ${open ? 'open' : ''}>
+                        <summary>
+                            <i class="${icon}" aria-hidden="true"></i>
+                            <span>${title}</span>
+                            <span class="group-count">${items.length}</span>
+                        </summary>
+                        <div class="group-items">${items.map(renderPlanItem).join('')}</div>
+                    </details>
+                `;
+            }
+
             // 渲染单个计划项
             function renderPlanItem(plan) {
                 const startTimeStr = formatTime(plan.startTime);
@@ -4927,7 +4572,7 @@
                     `;
                 } else {
                     return `
-                        <div class="date-range-inputs">
+                        <div class="date-range-inputs multi-day">
                             <div class="date-range-row">
                                 <span class="date-range-label">开始:</span>
                                 <input type="date" class="date-input start-date" value="${startDateStr}" data-id="${plan.id}">
@@ -5018,21 +4663,34 @@
                 filePreviewModal.style.display = 'flex';
             }
             
-            // 下载预览文件
             function downloadPreviewFile() {
-                const fileData = this.dataset.fileData;
-                const fileName = this.dataset.fileName;
-                
-                if (fileData && fileName) {
+                const { fileData, fileName } = this.dataset;
+                if (fileData && fileName) exportFile(fileData, fileName);
+            }
+
+            async function exportFile(file, fileName) {
+                try {
+                    if (window.workPlanShareFile) {
+                        const blob = file instanceof Blob ? file : await (await fetch(file)).blob();
+                        await window.workPlanShareFile(blob, fileName);
+                        return true;
+                    }
+
+                    const isBlob = file instanceof Blob;
                     const link = document.createElement('a');
-                    link.href = fileData;
+                    link.href = isBlob ? URL.createObjectURL(file) : file;
                     link.download = fileName;
                     document.body.appendChild(link);
                     link.click();
-                    document.body.removeChild(link);
+                    link.remove();
+                    if (isBlob) setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+                    return true;
+                } catch (error) {
+                    showActionStatus('无法导出文件，请重试。');
+                    return false;
                 }
             }
-            
+
             // 添加新计划
             function addNewPlan() {
                 // 确定使用哪个日期：优先使用日历选中的日期，然后使用当前选中的日期，最后使用今天
@@ -5059,7 +4717,6 @@
                     otherReason: '',
                     notes: '',
                     planType: planType,
-                    notified: false,
                     hasSpecificTime: true,
                     files: []
                 };
@@ -5081,6 +4738,8 @@
                 setTimeout(() => {
                     const newPlanItem = document.querySelector(`.plan-item[data-id="${newPlan.id}"]`);
                     if (newPlanItem) {
+                        const group = newPlanItem.closest('.plan-group');
+                        if (group) group.open = true;
                         newPlanItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                         
                         // 聚焦到计划内容
@@ -5105,7 +4764,7 @@
                 
                 showLoader();
                 
-                setTimeout(() => {
+                setTimeout(async () => {
                     // 创建工作簿
                     const wb = XLSX.utils.book_new();
                     wb.Props = {
@@ -5208,11 +4867,15 @@
                     
                     // 导出Excel文件
                     const fileName = `工作计划表_${new Date().toISOString().split('T')[0]}.xlsx`;
-                    XLSX.writeFile(wb, fileName);
-                    
-                    hideLoader();
-                    
-                    showActionStatus(`已导出 ${plans.length} 个计划到Excel`);
+                    try {
+                        const bytes = XLSX.write(wb, { type: 'array', bookType: 'xlsx' });
+                        const file = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                        if (await exportFile(file, fileName)) showActionStatus('已生成 Excel 文件');
+                    } catch (error) {
+                        showActionStatus('无法生成 Excel 文件，请重试。');
+                    } finally {
+                        hideLoader();
+                    }
                 }, 500);
             }
             
@@ -5528,189 +5191,10 @@
                 expiredTasksEl.textContent = expired;
             }
             
-            function requestNotificationPermission() {
-                if (!notificationEnabled || !('Notification' in window) || Notification.permission !== 'default') return;
-                try {
-                    Notification.requestPermission().catch(() => {});
-                } catch (error) {
-                    console.warn('浏览器通知权限不可用', error);
-                }
-            }
-
-            const vibrationPattern = [200, 100, 300];
-            const vibrationStatus = document.getElementById('vibrationStatus');
-
-            function checkVibrationSupport() {
-                const supported = typeof navigator.vibrate === 'function';
-                vibrationToggle.disabled = !supported;
-                vibrationToggle.checked = supported && vibrationEnabled;
-                vibrationStatus.textContent = supported ? '' : '当前浏览器不支持网页震动，仍可使用提示音。';
-            }
-
-            function vibrateForNotification() {
-                if (!vibrationEnabled) return 'off';
-                if (typeof navigator.vibrate !== 'function') return 'unsupported';
-                if (document.visibilityState !== 'visible') return 'hidden';
-                try {
-                    return navigator.vibrate(vibrationPattern) ? 'accepted' : 'blocked';
-                } catch (error) {
-                    return 'blocked';
-                }
-            }
-
-            async function unlockNotificationAudio() {
-                if (!notificationEnabled) return;
-                const AudioContext = window.AudioContext || window.webkitAudioContext;
-                if (!AudioContext) return;
-                try {
-                    notificationAudio ??= new AudioContext();
-                    if (notificationAudio.state !== 'running') {
-                        await notificationAudio.resume();
-                    }
-                } catch (error) {
-                    console.warn('无法启用提醒声音', error);
-                }
-            }
-
-            async function playNotificationSound() {
-                const audio = notificationAudio;
-                if (!audio) return;
-                try {
-                    if (audio.state !== 'running') await audio.resume();
-                    if (!notificationEnabled) return;
-                    const start = audio.currentTime;
-                    [660, 880].forEach((frequency, index) => {
-                        const tone = audio.createOscillator();
-                        const volume = audio.createGain();
-                        const onset = start + index * 0.24;
-                        tone.type = 'sine';
-                        tone.frequency.value = frequency;
-                        volume.gain.setValueAtTime(0, onset);
-                        volume.gain.linearRampToValueAtTime(0.24, onset + 0.03);
-                        volume.gain.linearRampToValueAtTime(0, onset + 0.20);
-                        tone.connect(volume).connect(audio.destination);
-                        tone.start(onset);
-                        tone.stop(onset + 0.21);
-                    });
-                } catch (error) {
-                    console.warn('无法播放提醒声音', error);
-                }
-            }
-
-            let notificationWorker;
-
-            async function showSystemNotification(title, body, tag, vibration) {
-                if (!('Notification' in window) || Notification.permission !== 'granted') return false;
-                const needsVibration = vibrationEnabled && vibration !== 'accepted';
-                const options = needsVibration
-                    ? { body, tag, vibrate: vibrationPattern }
-                    : { body, tag, silent: true };
-
-                // 移动浏览器通过 Service Worker 显示系统通知。
-                if ('serviceWorker' in navigator && (needsVibration || /Android|iPhone|iPad/.test(navigator.userAgent))) {
-                    try {
-                        notificationWorker ??= navigator.serviceWorker.register('./reminders-sw.js')
-                            .then(() => navigator.serviceWorker.ready);
-                        const registration = await notificationWorker;
-                        await registration.showNotification(title, options);
-                        return true;
-                    } catch (error) {
-                        notificationWorker = null;
-                    }
-                }
-                try {
-                    const notification = new Notification(title, options);
-                    notification.onclick = () => {
-                        window.focus();
-                        notification.close();
-                    };
-                    setTimeout(() => notification.close(), 5000);
-                } catch (error) {
-                    console.warn('系统通知不可用', error);
-                }
-                return false;
-            }
-
-            function sendNotification(title, body, tag = 'work-plan-notification') {
-                if (!notificationEnabled) return;
-
-                showInPageNotification(title, body);
-                const vibration = vibrateForNotification();
-                playNotificationSound();
-                const systemNotification = showSystemNotification(title, body, tag, vibration);
-                return { vibration, systemNotification };
-            }
-
-            // 显示页面内通知
-            function showInPageNotification(title, body) {
-                // 创建通知元素
-                const notification = document.createElement('div');
-                notification.className = 'notification-popup';
-                notification.innerHTML = `
-                    <div class="notification-header">
-                        <div class="notification-title">
-                            <i class="fas fa-bell"></i> ${title}
-                        </div>
-                        <button class="notification-close">
-                            <i class="fas fa-times"></i>
-                        </button>
-                    </div>
-                    <div class="notification-body">
-                        <div class="notification-content">${escapeHtml(body)}</div>
-                    </div>
-                `;
-                
-                // 添加到页面
-                document.body.appendChild(notification);
-                notification.style.display = 'block';
-                
-                // 绑定关闭事件
-                notification.querySelector('.notification-close').addEventListener('click', function() {
-                    notification.style.opacity = '0';
-                    notification.style.transition = 'opacity 0.3s ease';
-                    setTimeout(() => notification.remove(), 300);
-                });
-                
-                // 5秒后自动关闭
-                setTimeout(() => {
-                    if (notification.parentNode) {
-                        notification.style.opacity = '0';
-                        notification.style.transition = 'opacity 0.3s ease';
-                        setTimeout(() => notification.remove(), 300);
-                    }
-                }, 5000);
-            }
-            
-            // 测试通知
-            function testNotification() {
-                if (!notificationEnabled) {
-                    alert('请先启用通知提醒');
-                    return;
-                }
-                const { vibration, systemNotification } = sendNotification('测试通知', '请检查是否听到提示音或感到震动。');
-                const messages = {
-                    accepted: '浏览器已接受震动请求。如果没有震感，请检查系统震动及勿扰设置。',
-                    blocked: '浏览器拒绝了震动请求。请在手机浏览器打开网页，并检查系统震动设置。',
-                    unsupported: '当前浏览器不支持网页震动，仍可使用提示音。',
-                    off: '震动已关闭。开启「震动提醒」后可重新测试。',
-                    hidden: '请保持网页在前台，再点击测试。'
-                };
-                vibrationStatus.textContent = messages[vibration];
-                if (vibration === 'blocked' || vibration === 'unsupported') {
-                    const testMessage = vibrationStatus.textContent;
-                    systemNotification.then(sent => {
-                        if (sent && vibrationStatus.textContent === testMessage) {
-                            vibrationStatus.textContent += ' 已发送系统通知，震动由手机的通知设置决定。';
-                        }
-                    });
-                }
-                requestNotificationPermission();
-            }
-            
             function setupVoiceInput() {
                 const button = document.getElementById('voiceInputBtn');
                 const status = document.getElementById('voiceStatus');
-                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                const SpeechRecognition = window.WorkPlanNativeSpeech || window.SpeechRecognition || window.webkitSpeechRecognition;
                 let recognition = null;
 
                 button.addEventListener('click', () => {
@@ -5778,7 +5262,7 @@
 
                 let calendarId = localStorage.getItem('workPlanCalendarId');
                 if (!calendarId) {
-                    calendarId = crypto.randomUUID();
+                    calendarId = Array.from(crypto.getRandomValues(new Uint8Array(16)), value => value.toString(16).padStart(2, '0')).join('');
                     localStorage.setItem('workPlanCalendarId', calendarId);
                 }
 
@@ -5806,13 +5290,7 @@
                 lines.push('END:VCALENDAR', '');
 
                 const file = new Blob([lines.map(foldCalendarLine).join('\r\n')], { type: 'text/calendar;charset=utf-8' });
-                const link = document.createElement('a');
-                link.href = URL.createObjectURL(file);
-                link.download = '工作计划提醒.ics';
-                document.body.appendChild(link);
-                link.click();
-                link.remove();
-                setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+                exportFile(file, '工作计划提醒.ics');
             }
 
             function formatCalendarDate(date) {
@@ -5839,79 +5317,6 @@
                 return folded;
             }
 
-            // 检查并发送通知
-            function checkAndSendNotifications() {
-                if (!notificationEnabled) return;
-                
-                const now = new Date();
-                
-                plans.forEach(plan => {
-                    if (plan.completed) return;
-                    
-                    // 检查计划是否即将开始（15分钟内）
-                    const timeUntilStart = plan.startTime - now;
-                    const minutesUntilStart = timeUntilStart / (1000 * 60);
-                    
-                    // 检查计划是否即将结束（15分钟内）
-                    const timeUntilEnd = plan.endTime ? plan.endTime - now : Infinity;
-                    const minutesUntilEnd = timeUntilEnd / (1000 * 60);
-                    
-                    // 发送开始提醒
-                    if (!plan.notified && minutesUntilStart >= 0 && minutesUntilStart <= 15) {
-                        sendNotification(
-                            '计划即将开始',
-                            `${formatTime(plan.startTime)} ${plan.content} 即将开始`,
-                            `plan-start-${plan.id}`
-                        );
-                        plan.notified = true;
-                    }
-                    
-                    // 发送结束提醒
-                    if (!plan.endNotified && minutesUntilEnd > 0 && minutesUntilEnd <= 15) {
-                        sendNotification(
-                            '计划即将结束',
-                            `${formatTime(plan.endTime)} ${plan.content} 即将结束`,
-                            `plan-end-${plan.id}`
-                        );
-                        plan.endNotified = true;
-                    }
-                });
-                
-                saveToLocalStorage();
-            }
-            
-            // 启动通知检查器
-            function startNotificationChecker() {
-                // 每分钟检查一次通知
-                notificationInterval = setInterval(checkAndSendNotifications, 60000);
-                
-                // 页面加载时立即检查一次
-                setTimeout(checkAndSendNotifications, 1000);
-            }
-            
-            // 保存设置到本地存储
-            function saveSettings() {
-                const settings = {
-                    notificationEnabled: notificationEnabled,
-                    vibrationEnabled: vibrationEnabled
-                };
-                localStorage.setItem('workPlanSettings', JSON.stringify(settings));
-            }
-            
-            // 从本地存储加载设置
-            function loadSettings() {
-                const savedSettings = localStorage.getItem('workPlanSettings');
-                if (savedSettings) {
-                    const settings = JSON.parse(savedSettings);
-                    notificationEnabled = settings.notificationEnabled !== false; // 默认开启
-                    vibrationEnabled = settings.vibrationEnabled !== false; // 默认开启
-                    
-                    // 更新UI
-                    notificationToggle.checked = notificationEnabled;
-                    vibrationToggle.checked = vibrationEnabled;
-                }
-            }
-            
             // 保存到本地存储
             function saveToLocalStorage() {
                 const dataToSave = plans.map(plan => ({
@@ -5924,8 +5329,6 @@
                 localStorage.setItem('workPlans', JSON.stringify(dataToSave));
                 localStorage.setItem('planIdCounter', planIdCounter.toString());
                 
-                // 保存设置
-                saveSettings();
             }
             
             // 从本地存储加载
@@ -5943,7 +5346,8 @@
                         files: plan.files || []
                     }));
                     
-                    planIdCounter = savedIdCounter ? parseInt(savedIdCounter) : 1;
+                    const minimumNextId = plans.reduce((max, plan) => Math.max(max, plan.id + 1), 1);
+                    planIdCounter = Math.max(Number(savedIdCounter) || 1, minimumNextId);
                     
                     // 确保每个计划都有planType和hasSpecificTime属性
                     plans.forEach(plan => {
@@ -5966,8 +5370,6 @@
                     sortPlans();
                 }
                 
-                // 加载设置
-                loadSettings();
             }
             
             // 显示加载动画
