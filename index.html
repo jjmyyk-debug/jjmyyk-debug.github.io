@@ -1523,6 +1523,13 @@
         
         /* 日历日期信息样式 */
         .calendar-day-number {
+            border: 0;
+            padding: 0;
+            background: transparent;
+            color: inherit;
+            font-family: inherit;
+            line-height: inherit;
+            cursor: pointer;
             font-weight: 600;
             font-size: 1rem;
             z-index: 1;
@@ -1719,6 +1726,8 @@
             height: 24px;
             background-color: var(--primary-color);
             color: white;
+            border: 0;
+            padding: 0;
             border-radius: 50%;
             display: flex;
             align-items: center;
@@ -1731,7 +1740,8 @@
             touch-action: manipulation;
         }
         
-        .calendar-day:hover .calendar-add-btn {
+        .calendar-day:hover .calendar-add-btn,
+        .calendar-add-btn:focus-visible {
             opacity: 1;
         }
         
@@ -1836,13 +1846,20 @@
                 height: 36px;
             }
             
-            /* 移动端日历添加按钮优化 */
-            .calendar-add-btn {
-                width: 28px;
-                height: 28px;
-                font-size: 0.9rem;
-                opacity: 0.8; /* 移动端直接显示，不隐藏 */
+            .calendar-day-number {
+                align-self: flex-start;
+                margin-left: 1px;
+                font-size: 0.875rem;
             }
+
+            .calendar-add-btn {
+                right: 1px;
+                width: 12px;
+                height: 12px;
+                font-size: 0.7rem;
+                opacity: 1;
+            }
+
             
             /* 移动端计划头部优化 */
             .plan-header {
@@ -1949,8 +1966,12 @@
                 </div>
                 
                 <div class="filter-group">
-                    <label class="filter-label">日期范围</label>
-                    <input type="date" id="dateFilter" class="filter-select">
+                    <label for="filterStart" class="filter-label">开始日期与时间</label>
+                    <input type="datetime-local" id="filterStart" class="filter-select">
+                </div>
+                <div class="filter-group">
+                    <label for="filterEnd" class="filter-label">结束日期与时间</label>
+                    <input type="datetime-local" id="filterEnd" class="filter-select">
                 </div>
                 
                 <div class="filter-actions">
@@ -2009,9 +2030,12 @@
                 <button id="testNotificationBtn" class="notification-test">
                     <i class="fas fa-bell"></i> 测试通知
                 </button>
+                <button id="exportCalendarBtn" class="notification-test" type="button">
+                    <i class="fas fa-calendar-alt"></i> 导出系统日历提醒
+                </button>
             </div>
             <div style="margin-top: 10px; font-size: 0.85rem; color: #6c757d;">
-                <i class="fas fa-info-circle"></i> 提醒会播放声音，支持震动的设备也可开启震动。请先点击「测试通知」启用声音，并保持页面在前台。
+                <i class="fas fa-info-circle"></i> 提醒会播放声音，支持震动的设备也可开启震动。请先点击「测试通知」启用声音，并保持页面在前台。退出网页后要继续收提醒，请将导出的 .ics 文件导入系统日历，并开启日历通知。网页中的修改需要重新导入。
             </div>
         </div>
         
@@ -2075,7 +2099,11 @@
                 </ul>
             </div>
             
+            <p id="voiceStatus" role="status"></p>
             <div class="button-group">
+                <button id="voiceInputBtn" class="btn btn-secondary" type="button" aria-pressed="false">
+                    <i class="fas fa-microphone"></i> 语音转文字
+                </button>
                 <button id="generateBtn" class="btn">
                     <i class="fas fa-magic"></i> 生成计划表
                 </button>
@@ -2302,7 +2330,8 @@
             // 筛选器相关DOM元素
             const statusFilter = document.getElementById('statusFilter');
             const typeFilter = document.getElementById('typeFilter');
-            const dateFilter = document.getElementById('dateFilter');
+            const filterStart = document.getElementById('filterStart');
+            const filterEnd = document.getElementById('filterEnd');
             const applyFilterBtn = document.getElementById('applyFilterBtn');
             const clearFilterBtn = document.getElementById('clearFilterBtn');
             
@@ -2349,11 +2378,7 @@
             let selectedDate = new Date(); // 默认选中今天
             let filteredByDate = false; // 是否按日期筛选
             let filteredByFilter = false; // 是否按筛选器筛选
-            let currentFilter = {
-                status: 'all',
-                type: 'all',
-                date: null
-            };
+            let currentFilter = null;
             
             // 当前选中的日历日期（用于添加计划）
             let calendarSelectedDate = null;
@@ -2445,10 +2470,6 @@
                 
                 // 初始化黄历
                 updateAlmanac(new Date());
-                
-                // 初始化筛选器日期为今天
-                const today = new Date();
-                dateFilter.value = formatDateForInput(today);
                 
                 // 更新统计
                 updateStats();
@@ -2859,7 +2880,7 @@
                 if (filteredByDate) {
                     filterPlansByDate(selectedDate);
                 } else if (filteredByFilter) {
-                    applyFilter();
+                    applyFilter(currentFilter);
                 } else {
                     renderPlanList(plans, true);
                 }
@@ -2906,7 +2927,16 @@
                 });
                 
                 // 筛选器事件
-                applyFilterBtn.addEventListener('click', applyFilter);
+                applyFilterBtn.addEventListener('click', () => {
+                    const start = filterStart.value ? new Date(filterStart.value) : null;
+                    const end = filterEnd.value ? new Date(filterEnd.value) : null;
+                    if (start && end && start > end) {
+                        alert('结束时间不能早于开始时间');
+                        filterEnd.focus();
+                        return;
+                    }
+                    applyFilter({ status: statusFilter.value, type: typeFilter.value, start, end });
+                });
                 clearFilterBtn.addEventListener('click', clearFilter);
                 
                 // 通知事件
@@ -2926,6 +2956,8 @@
                 document.addEventListener('click', unlockNotificationAudio, true);
                 document.addEventListener('keydown', unlockNotificationAudio, true);
                 testNotificationBtn.addEventListener('click', testNotification);
+                document.getElementById('exportCalendarBtn').addEventListener('click', exportCalendarReminders);
+                setupVoiceInput();
                 
                 // 文件预览事件
                 closeFilePreviewBtn.addEventListener('click', () => filePreviewModal.style.display = 'none');
@@ -3145,8 +3177,10 @@
                 dayElement.className = 'calendar-day';
                 
                 // 添加日期数字
-                const dayNumber = document.createElement('div');
+                const dayNumber = document.createElement('button');
+                dayNumber.type = 'button';
                 dayNumber.className = 'calendar-day-number';
+                dayNumber.setAttribute('aria-label', `${formatDateForInput(date)} 查看计划`);
                 dayNumber.textContent = day;
                 dayElement.appendChild(dayNumber);
                 
@@ -3205,9 +3239,11 @@
                 }
                 
                 // 添加快速添加按钮
-                const addBtn = document.createElement('div');
+                const addBtn = document.createElement('button');
+                addBtn.type = 'button';
                 addBtn.className = 'calendar-add-btn';
-                addBtn.innerHTML = '+';
+                addBtn.textContent = '+';
+                addBtn.setAttribute('aria-label', `${formatDateForInput(date)} 添加计划`);
                 addBtn.title = '添加计划';
                 addBtn.dataset.date = dateStr;
                 dayElement.appendChild(addBtn);
@@ -3400,12 +3436,9 @@
             }
             
             // 应用筛选器
-            function applyFilter() {
-                const status = statusFilter.value;
-                const type = typeFilter.value;
-                const date = dateFilter.value ? new Date(dateFilter.value) : null;
-                
-                currentFilter = { status, type, date };
+            function applyFilter(filter) {
+                const { status, type, start, end } = filter;
+                currentFilter = filter;
                 filteredByFilter = true;
                 filteredByDate = false;
                 
@@ -3436,8 +3469,8 @@
                     filterText += filterText ? `、${typeText}` : typeText;
                 }
                 
-                if (date) {
-                    const dateText = formatDate(date);
+                if (start || end) {
+                    const dateText = `${start ? formatDateTime(start) : '不限'} 至 ${end ? formatDateTime(end) : '不限'}`;
                     filterText += filterText ? `、${dateText}` : dateText;
                 }
                 
@@ -3466,20 +3499,8 @@
                     // 类型筛选
                     if (type !== 'all' && plan.planType !== type) return false;
                     
-                    // 日期筛选
-                    if (date) {
-                        const planStart = plan.startTime;
-                        const planEnd = plan.endTime ?? plan.startTime;
-                        const filterDateStart = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0, 0);
-                        const filterDateEnd = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59, 999);
-                        
-                        // 检查计划是否在筛选日期范围内
-                        return (planStart >= filterDateStart && planStart <= filterDateEnd) ||
-                               (planEnd >= filterDateStart && planEnd <= filterDateEnd) ||
-                               (planStart <= filterDateStart && planEnd >= filterDateEnd);
-                    }
-                    
-                    return true;
+                    const planEnd = plan.endTime ?? plan.startTime;
+                    return (!start || planEnd >= start) && (!end || plan.startTime <= end);
                 });
                 
                 // 保存当前显示的计划
@@ -3493,8 +3514,9 @@
             function clearFilter() {
                 statusFilter.value = 'all';
                 typeFilter.value = 'all';
-                dateFilter.value = formatDateForInput(new Date());
-                currentFilter = { status: 'all', type: 'all', date: null };
+                filterStart.value = '';
+                filterEnd.value = '';
+                currentFilter = null;
                 filteredByFilter = false;
                 
                 const titleElement = document.querySelector('.card-title i.fa-tasks').parentNode;
@@ -3528,8 +3550,9 @@
                 // 重置筛选器
                 statusFilter.value = 'all';
                 typeFilter.value = 'all';
-                dateFilter.value = formatDateForInput(new Date());
-                currentFilter = { status: 'all', type: 'all', date: null };
+                filterStart.value = '';
+                filterEnd.value = '';
+                currentFilter = null;
                 
                 // 保存当前显示的计划
                 currentDisplayedPlans = plans;
@@ -3807,13 +3830,22 @@
                 // 将中文标点转换为英文标点
                 line = line.replace(/：/g, ':').replace(/，/g, ',').replace(/。/g, '.').replace(/；/g, ';').replace(/号/g, '日');
                 
-                // 优化：处理"点"字表示的时间
-                line = line.replace(/(\d{1,2})点(\d{2})?/g, function(match, hour, minute) {
-                    if (minute) {
-                        return hour + ':' + minute;
-                    } else {
-                        return hour + ':00';
+                // 兼容听写输出的中文数字、整点和半点。
+                const timeDigits = '零〇一二两三四五六七八九十';
+                const toTimeNumber = text => {
+                    if (/^\d+$/.test(text)) return Number(text);
+                    const digits = { 零: 0, 〇: 0, 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
+                    if (text.includes('十')) {
+                        const [tens, ones] = text.split('十');
+                        return (digits[tens] ?? 1) * 10 + (digits[ones] ?? 0);
                     }
+                    return Number(Array.from(text, digit => digits[digit]).join(''));
+                };
+                const spokenTime = new RegExp(`(\\d{1,2}|[${timeDigits}]{1,3})点(?:(半|整)|([\\d${timeDigits}]{1,3})分|(\\d{2}))?`, 'g');
+                line = line.replace(spokenTime, (match, hour, fraction, minute, compactMinute) => {
+                    const hours = toTimeNumber(hour);
+                    const minutes = fraction === '半' ? 30 : toTimeNumber(minute || compactMinute || '0');
+                    return hours < 24 && minutes < 60 ? `${hours}:${String(minutes).padStart(2, '0')}` : match;
                 });
                 
                 // 解析完整日期范围格式：2026年1月30日-2026年2月30日
@@ -5390,6 +5422,138 @@
                 }).showToast();
             }
             
+            function setupVoiceInput() {
+                const button = document.getElementById('voiceInputBtn');
+                const status = document.getElementById('voiceStatus');
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                let recognition = null;
+
+                button.addEventListener('click', () => {
+                    if (!SpeechRecognition) {
+                        textInput.focus();
+                        status.textContent = '此浏览器没有网页语音识别，请使用键盘上的麦克风听写。';
+                        return;
+                    }
+                    if (recognition) {
+                        recognition.stop();
+                        button.disabled = true;
+                        status.textContent = '正在整理听写结果…';
+                        return;
+                    }
+
+                    recognition = new SpeechRecognition();
+                    recognition.lang = 'zh-CN';
+                    recognition.interimResults = false;
+                    let receivedText = false;
+                    let errorMessage = '';
+                    recognition.onresult = event => {
+                        const transcript = Array.from(event.results).slice(event.resultIndex)
+                            .filter(result => result.isFinal)
+                            .map(result => result[0].transcript.trim()).filter(Boolean).join(' ');
+                        if (!transcript) return;
+                        const existing = textInput.value;
+                        textInput.value = existing && !existing.endsWith('\n')
+                            ? existing + '\n' + transcript : existing + transcript;
+                        receivedText = true;
+                    };
+                    recognition.onerror = event => {
+                        errorMessage = event.error === 'not-allowed' || event.error === 'service-not-allowed'
+                            ? '请允许浏览器使用麦克风，或使用键盘听写。'
+                            : '语音识别未完成，请重试或使用键盘听写。';
+                    };
+                    function finishRecognition() {
+                        recognition = null;
+                        button.disabled = false;
+                        button.setAttribute('aria-pressed', 'false');
+                        button.innerHTML = '<i class="fas fa-microphone"></i> 语音转文字';
+                        status.textContent = errorMessage || (receivedText
+                            ? '已添加听写文字，核对后可生成计划。' : '没有识别到文字，请再试一次。');
+                    }
+                    recognition.onend = finishRecognition;
+                    try {
+                        recognition.start();
+                        button.setAttribute('aria-pressed', 'true');
+                        button.textContent = '停止听写';
+                        status.textContent = '正在听写，请说出计划。每次说一条，识别后可编辑。';
+                    } catch (error) {
+                        errorMessage = '无法启动语音识别，请使用键盘听写。';
+                        finishRecognition();
+                    }
+                });
+            }
+
+            function exportCalendarReminders() {
+                const now = new Date();
+                const upcoming = plans.filter(plan => !plan.completed && plan.startTime <= (plan.endTime ?? plan.startTime)
+                    && (plan.endTime ?? plan.startTime) > now);
+                if (!upcoming.length) {
+                    alert('没有可导出提醒的待完成计划');
+                    return;
+                }
+
+                let calendarId = localStorage.getItem('workPlanCalendarId');
+                if (!calendarId) {
+                    calendarId = crypto.randomUUID();
+                    localStorage.setItem('workPlanCalendarId', calendarId);
+                }
+
+                const stamp = formatCalendarDate(now);
+                const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Work Plan Tool//Reminders//ZH-CN',
+                    'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+                for (const plan of upcoming) {
+                    const title = escapeCalendarText(plan.content);
+                    lines.push('BEGIN:VEVENT', `UID:${calendarId}-${plan.id}@jjmyyk-debug.github.io`,
+                        `DTSTAMP:${stamp}`, `DTSTART:${formatCalendarDate(plan.startTime)}`, `SUMMARY:${title}`);
+                    if (plan.endTime) lines.push(`DTEND:${formatCalendarDate(plan.endTime)}`);
+                    if (plan.notes) lines.push(`DESCRIPTION:${escapeCalendarText(plan.notes)}`);
+                    if (plan.startTime > now) {
+                        const beforeStart = plan.startTime - now > 15 * 60000;
+                        lines.push('BEGIN:VALARM', beforeStart ? 'TRIGGER:-PT15M' : 'TRIGGER:PT0S', 'ACTION:DISPLAY',
+                            `DESCRIPTION:${title}`, 'END:VALARM');
+                    }
+                    if (plan.endTime && plan.endTime > now) {
+                        const beforeEnd = plan.endTime - now > 15 * 60000;
+                        lines.push('BEGIN:VALARM', beforeEnd ? 'TRIGGER;RELATED=END:-PT15M' : 'TRIGGER;RELATED=END:PT0S',
+                            'ACTION:DISPLAY', `DESCRIPTION:${title}`, 'END:VALARM');
+                    }
+                    lines.push('END:VEVENT');
+                }
+                lines.push('END:VCALENDAR', '');
+
+                const file = new Blob([lines.map(foldCalendarLine).join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(file);
+                link.download = '工作计划提醒.ics';
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+            }
+
+            function formatCalendarDate(date) {
+                return date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+            }
+
+            function escapeCalendarText(text) {
+                return text.replace(/\\/g, '\\\\').replace(/\r\n|\r|\n/g, '\\n').replace(/([;,])/g, '\\$1');
+            }
+
+            function foldCalendarLine(line) {
+                const encoder = new TextEncoder();
+                let folded = '';
+                let bytes = 0;
+                for (const character of line) {
+                    const length = encoder.encode(character).length;
+                    if (bytes + length > 75) {
+                        folded += '\r\n ';
+                        bytes = 1;
+                    }
+                    folded += character;
+                    bytes += length;
+                }
+                return folded;
+            }
+
             // 检查并发送通知
             function checkAndSendNotifications() {
                 if (!notificationEnabled) return;
